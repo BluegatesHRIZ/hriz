@@ -346,6 +346,12 @@ export function PayrollRegister({ code }: { code: string }) {
                     >
                       Employee
                     </th>
+                    <th
+                      rowSpan={2}
+                      className="whitespace-nowrap border-b bg-muted/60 px-3 py-2 text-left align-bottom text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                    >
+                      Branch Code
+                    </th>
                     {GROUPS.map((g) => (
                       <th
                         key={g.label}
@@ -393,6 +399,9 @@ export function PayrollRegister({ code }: { code: string }) {
                           {s.employee}
                         </div>
                       </td>
+                      <td className="whitespace-nowrap border-b px-3 py-2 font-mono text-xs text-muted-foreground group-hover:bg-muted/40">
+                        {s.branch ?? "—"}
+                      </td>
                       {GROUPS.flatMap((g) =>
                         g.columns.map((c, ci) => (
                           <td
@@ -421,6 +430,7 @@ export function PayrollRegister({ code }: { code: string }) {
                     <td className="sticky left-0 z-10 whitespace-nowrap bg-muted/30 px-3 py-2.5 shadow-[1px_0_0_0_hsl(var(--border))]">
                       Total (all {slips.length})
                     </td>
+                    <td className="bg-muted/30" />
                     {GROUPS.flatMap((g) =>
                       g.columns.map((c, ci) => (
                         <td

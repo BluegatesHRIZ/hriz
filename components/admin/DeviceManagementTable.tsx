@@ -191,7 +191,7 @@ export function DeviceManagementTable() {
     const ok = await confirm({
       title: `Authorize ${deviceName(d)}?`,
       description: isBrowserRequest(d)
-        ? `Anyone with an HRIZ account can sign in on ${d.ter_code} (${describeUserAgent(d.ter_agent)}, requested by ${d.ter_reqemp_name ?? d.ter_reqemp}).`
+        ? `Anyone with an HRIZ account can sign in on ${d.ter_code} (${describeUserAgent(d.ter_agent)}, requested by ${d.ter_reqemp_name ?? d.ter_reqemp}${d.ter_loc ? `, at ${d.ter_loc_desc ?? d.ter_loc}` : ""}).`
         : d.ter_type === 1
           ? `Face scans sent by ${d.ter_code} will be accepted as attendance punches.`
           : `${d.ter_code} can be used to sign in.`,

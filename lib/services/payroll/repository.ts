@@ -336,20 +336,11 @@ export async function loadAdjustments(code: string): Promise<Map<string, Adjustm
   return out;
 }
 
-/** Active employees eligible for a run. */
-export async function loadPayableEmployees(): Promise<
-  Array<{ id: string; name: string }>
-> {
+/** Ids of the SUPERADMIN logins, which are system accounts and not staff. */
+export async function loadSystemAccounts(): Promise<Set<string>> {
   const rows = await prisma.employee.findMany({
-    where: {
-      emp_status: 1,
-      OR: [{ emp_role: null }, { emp_role: { not: "SUPERADMIN" } }],
-    },
-    select: { emp_id: true, emp_last: true, emp_first: true, emp_mid: true },
-    orderBy: [{ emp_last: "asc" }, { emp_first: "asc" }],
+    where: { emp_role: "SUPERADMIN" },
+    select: { emp_id: true },
   });
-  return rows.map((r) => ({
-    id: r.emp_id,
-    name: [r.emp_last, r.emp_first].filter(Boolean).join(", ") || r.emp_id,
-  }));
+  return new Set(rows.map((r) => r.emp_id));
 }

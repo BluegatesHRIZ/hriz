@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma";
 import { authorizeApiRequest } from "@/lib/auth/authorization";
 import { RUN_POSTED } from "@/lib/services/payroll/post";
 import { contributionModeFromFlag } from "@/lib/services/payroll/statutory";
+import { branchCode } from "@/lib/utils/branch";
 
 /**
  * GET /api/payroll/runs/[code] — a run header plus its computed payslips.
@@ -67,10 +68,17 @@ export async function GET(
       otherBy.set(a.pya_code, acc);
     }
 
-    const employees = await prisma.employee.findMany({
-      where: { emp_id: { in: details.map((d) => d.pyd_emp ?? "") } },
-      select: { emp_id: true, emp_last: true, emp_first: true },
-    });
+    const [employees, locations] = await Promise.all([
+      prisma.employee.findMany({
+        where: { emp_id: { in: details.map((d) => d.pyd_emp ?? "") } },
+        select: { emp_id: true, emp_last: true, emp_first: true, emp_loc: true },
+      }),
+      prisma.location.findMany({ select: { loc_id: true, loc_code: true } }),
+    ]);
+    const codeByLocation = new Map(locations.map((l) => [l.loc_id, branchCode(l)]));
+    const branchBy = new Map(
+      employees.map((e) => [e.emp_id, e.emp_loc ? codeByLocation.get(e.emp_loc) ?? e.emp_loc : null]),
+    );
     const nameBy = new Map(
       employees.map((e) => [e.emp_id, [e.emp_last, e.emp_first].filter(Boolean).join(", ")]),
     );
@@ -93,6 +101,7 @@ export async function GET(
         pk: d.pyd_pk,
         employee: d.pyd_emp,
         name: nameBy.get(d.pyd_emp ?? "") ?? d.pyd_emp,
+        branch: branchBy.get(d.pyd_emp ?? "") ?? null,
         basic: salary,
         premiums,
         timeDeductions,

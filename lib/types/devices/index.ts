@@ -42,6 +42,14 @@ export interface DeviceRegisterRequest {
   signature: string;
   /** Name the person gave the device, e.g. "Front desk PC". */
   name?: string;
+  /** `location.loc_id` of the branch the device is in. */
+  location: string;
+}
+
+/** GET /api/auth/device/locations: a branch a device can be registered to. */
+export interface DeviceLocationOption {
+  id: string;
+  name: string;
 }
 
 export type DeviceStatus = "pending" | "approved" | "rejected" | "unknown";

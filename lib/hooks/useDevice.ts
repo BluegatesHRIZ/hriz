@@ -5,6 +5,7 @@ import { apiFetch, ApiError } from "@/lib/api/client";
 import { createDeviceKey, loadDeviceKey, signWithDeviceKey } from "@/lib/device/device-key";
 import type {
   DeviceChallengeResponse,
+  DeviceLocationOption,
   DeviceProof,
   DeviceRegisterCredentials,
   DeviceRegisterRequest,
@@ -45,12 +46,23 @@ export async function getDeviceKeyId(): Promise<string | null> {
 export interface RegisterDeviceInput {
   credentials: DeviceRegisterCredentials;
   name?: string;
+  /** `location.loc_id` of the branch the device is in. */
+  location: string;
+}
+
+/** Branches a device can be registered to. Works before sign-in. */
+export function useDeviceLocations() {
+  return useQuery<DeviceLocationOption[], ApiError>({
+    queryKey: ["auth", "device-locations"],
+    queryFn: () => apiFetch<DeviceLocationOption[]>("/auth/device/locations", { cache: "no-store" }),
+    retry: 1,
+  });
 }
 
 /** Creates a new key for this browser and asks for it to be approved. */
 export function useRegisterDevice() {
   return useMutation<DeviceRegisterResponse & { keyId: string }, Error, RegisterDeviceInput>({
-    mutationFn: async ({ credentials, name }) => {
+    mutationFn: async ({ credentials, name, location }) => {
       const key = await createDeviceKey();
       const challenge = await fetchChallenge();
       const body: DeviceRegisterRequest = {
@@ -59,6 +71,7 @@ export function useRegisterDevice() {
         challenge,
         signature: await signWithDeviceKey(key, "register", challenge),
         name: name?.trim() || undefined,
+        location,
       };
       const result = await apiFetch<DeviceRegisterResponse>("/auth/device/register", {
         method: "POST",

@@ -8,9 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useLocations } from "@/lib/hooks/useEmployeeDetail";
 import { cn } from "@/lib/utils";
+import { branchCode } from "@/lib/utils/branch";
 
 /**
- * Searchable multi-select over branches (`location`), by their readable name.
+ * Searchable multi-select over branches (`location`), by name or branch code.
  *
  * `selected` holds `loc_id`s. The popover is `modal` so it takes over the
  * scroll lock from the surrounding Dialog — otherwise the list cannot be
@@ -31,6 +32,7 @@ export function BranchFilter({
     () =>
       (locations.data ?? []).map((l) => ({
         id: l.loc_id,
+        code: branchCode(l),
         label: l.loc_desc?.trim() || l.loc_id,
       })),
     [locations.data],
@@ -38,7 +40,9 @@ export function BranchFilter({
   const labelOf = useMemo(() => new Map(options.map((o) => [o.id, o.label])), [options]);
 
   const q = query.trim().toLowerCase();
-  const visible = q ? options.filter((o) => o.label.toLowerCase().includes(q)) : options;
+  const visible = q
+    ? options.filter((o) => `${o.code} ${o.label}`.toLowerCase().includes(q))
+    : options;
 
   const toggle = (id: string) =>
     onChange(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]);
@@ -89,6 +93,7 @@ export function BranchFilter({
                     className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-muted"
                   >
                     <Check className={cn("h-4 w-4 shrink-0", isOn ? "opacity-100" : "opacity-0")} />
+                    <span className="shrink-0 font-mono text-xs text-muted-foreground">{o.code}</span>
                     <span className="truncate">{o.label}</span>
                   </button>
                 );

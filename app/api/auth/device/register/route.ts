@@ -34,6 +34,7 @@ export async function POST(request: NextRequest) {
       challenge: body.challenge,
       signature: body.signature,
       name: body.name,
+      location: body.location,
       userAgent: request.headers.get("user-agent"),
       ipAddress: clientIp(request),
     });

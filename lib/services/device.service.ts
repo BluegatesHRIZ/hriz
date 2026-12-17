@@ -17,6 +17,7 @@ import type {
   DeviceErrorCode,
   DeviceLimitUsage,
   DeviceLimits,
+  DeviceLocationOption,
   DeviceProof,
   DeviceStatus,
   DeviceStatusResponse,
@@ -230,6 +231,17 @@ export async function checkDeviceForRefresh(
   return { ok: true, claims: { dev: claims.dev, dvh: claims.dvh } };
 }
 
+/** Active locations a browser can register to. Empty while registration is off. */
+export async function listDeviceLocations(): Promise<DeviceLocationOption[]> {
+  if (!(await isDeviceRegistrationRequired())) return [];
+  const rows = await prisma.location.findMany({
+    where: { loc_status: 1 },
+    select: { loc_id: true, loc_desc: true },
+    orderBy: { loc_desc: "asc" },
+  });
+  return rows.map((l) => ({ id: l.loc_id, name: l.loc_desc?.trim() || l.loc_id }));
+}
+
 function newTerminalCode(): string {
   // "W" for web, then 10 characters: fits ter_code VARCHAR(11).
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -253,6 +265,7 @@ export async function registerDevice(input: {
   challenge: unknown;
   signature: unknown;
   name: unknown;
+  location: unknown;
   userAgent: string | null;
   ipAddress: string;
 }): Promise<DeviceRegisterResult> {
@@ -284,6 +297,17 @@ export async function registerDevice(input: {
   const existing = await prisma.terminal.findUnique({ where: { ter_keyid: keyId } });
   if (existing) return { ok: true, status: statusOf(existing), ter_code: existing.ter_code };
 
+  const locationId = typeof input.location === "string" ? input.location.trim() : "";
+  const location = locationId
+    ? await prisma.location.findFirst({
+        where: { loc_id: locationId, loc_status: 1 },
+        select: { loc_id: true },
+      })
+    : null;
+  if (!location) {
+    return { ok: false, status: 400, message: "Choose the location of this device." };
+  }
+
   const name =
     typeof input.name === "string" && input.name.trim()
       ? input.name.trim().slice(0, 100)
@@ -313,6 +337,7 @@ export async function registerDevice(input: {
         data: {
           ter_code: newTerminalCode(),
           ter_id: name,
+          ter_loc: location.loc_id,
           ter_ip: input.ipAddress.slice(0, 45),
           ter_type: BROWSER_TERMINAL_TYPE,
           ter_status: autoApprove ? TERMINAL_STATUS.approved : TERMINAL_STATUS.pending,
