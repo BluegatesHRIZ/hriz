@@ -11,6 +11,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { useToast } from "@/lib/hooks/use-toast";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useTrainings, useAddTraining, useDeleteTraining, type EmpTraining } from "@/lib/hooks/useEmployeeDetail";
+import { formatDate } from "@/lib/utils/format";
+import { DateField, dateToValue } from "@/components/ui/date-field";
 
 interface Props {
   empId: string;
@@ -19,11 +21,6 @@ interface Props {
 }
 
 const TRAINING_TYPES = ["In-house", "External", "Online", "Seminar", "Workshop", "Conference", "Other"];
-
-function fmtDate(d: Date | null): string {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
-}
 
 export function TrainingsTab({ empId, employeeName }: Props) {
   const who = employeeName || "this employee";
@@ -45,7 +42,7 @@ export function TrainingsTab({ empId, employeeName }: Props) {
     }
     const ok = await confirm({
       title: "Add this training?",
-      description: `${form.emp_trdesc}${form.emp_trdate ? ` (${fmtDate(form.emp_trdate)})` : ""} goes on ${who}'s training record.`,
+      description: `${form.emp_trdesc}${form.emp_trdate ? ` (${formatDate(form.emp_trdate, "—")})` : ""} goes on ${who}'s training record.`,
       confirmText: "Add training",
     });
     if (!ok) return;
@@ -63,7 +60,7 @@ export function TrainingsTab({ empId, employeeName }: Props) {
     const target = records.find((r) => r.emp_trid === trid);
     const ok = await confirm({
       title: "Delete this training?",
-      description: `${target?.emp_trdesc || "This training"}${target?.emp_trdate ? ` (${fmtDate(target.emp_trdate)})` : ""} will be erased from ${who}'s training history. There is no way to restore it.`,
+      description: `${target?.emp_trdesc || "This training"}${target?.emp_trdate ? ` (${formatDate(target.emp_trdate, "—")})` : ""} will be erased from ${who}'s training history. There is no way to restore it.`,
       confirmText: "Delete training",
       destructive: true,
     });
@@ -100,7 +97,7 @@ export function TrainingsTab({ empId, employeeName }: Props) {
               <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No training records found.</TableCell></TableRow>
             ) : records.map((r) => (
               <TableRow key={r.emp_trid}>
-                <TableCell className="whitespace-nowrap">{fmtDate(r.emp_trdate)}</TableCell>
+                <TableCell className="whitespace-nowrap">{formatDate(r.emp_trdate, "—")}</TableCell>
                 <TableCell>{r.emp_trdesc ?? "—"}</TableCell>
                 <TableCell>{r.emp_trspeak ?? "—"}</TableCell>
                 <TableCell>{r.emp_trtype ?? "—"}</TableCell>
@@ -121,7 +118,7 @@ export function TrainingsTab({ empId, employeeName }: Props) {
           <div className="grid grid-cols-2 gap-3 py-2">
             <div className="space-y-1">
               <Label>Date</Label>
-              <Input type="date" onChange={(e) => setForm({ ...form, emp_trdate: e.target.value ? new Date(e.target.value) : null })} />
+              <DateField clearable value={dateToValue(form.emp_trdate)} onChange={(v) => setForm({ ...form, emp_trdate: v ? new Date(v) : null })} />
             </div>
             <div className="space-y-1">
               <Label>Type</Label>

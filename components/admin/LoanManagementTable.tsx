@@ -45,6 +45,7 @@ import { hasAnyPermission, parsePermissionMask } from "@/lib/auth/permissions";
 import { LoanTermsFields } from "@/components/loans/LoanTermsFields";
 import type { LoanTerms } from "@/lib/types";
 import { emptyLoanTerms, validateLoanTerms } from "@/lib/utils/loanTerms";
+import { formatDate } from "@/lib/utils/format";
 
 const STATUS_MAP: Record<number, { label: string; variant: string; className?: string }> = {
   0: { label: "Pending", variant: "outline" },
@@ -62,11 +63,6 @@ function StatusBadge({ status }: { status?: number }) {
       {cfg.label}
     </Badge>
   );
-}
-
-function fmt(date?: string | null) {
-  if (!date) return "—";
-  return new Date(date).toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "2-digit" });
 }
 
 function fmtAmt(n?: number | null) {
@@ -235,13 +231,13 @@ export function LoanManagementTable() {
                 loans.map((loan) => (
                   <TableRow key={loan.LoaId}>
                     <TableCell className="font-medium">{loan.EmpName ?? loan.LoaEmp ?? "—"}</TableCell>
-                    <TableCell>{fmt(loan.LoaApplieddate)}</TableCell>
+                    <TableCell>{formatDate(loan.LoaApplieddate, "—")}</TableCell>
                     <TableCell>{loan.LoaType ?? "—"}</TableCell>
                     <TableCell className="max-w-[180px] truncate" title={loan.LoaReason ?? ""}>
                       {loan.LoaReason ?? "—"}
                     </TableCell>
                     <TableCell className="text-right font-mono">{fmtAmt(loan.LoaAmt)}</TableCell>
-                    <TableCell>{fmt(loan.LoaExprelease)}</TableCell>
+                    <TableCell>{formatDate(loan.LoaExprelease, "—")}</TableCell>
                     <TableCell>
                       <StatusBadge status={loan.LoaStatus} />
                     </TableCell>

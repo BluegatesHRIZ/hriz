@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/lib/hooks/use-toast";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { beforeAfter } from "@/lib/utils/requestLimit";
-import { format as formatDate } from "date-fns";
+import { formatDate, formatWeekdayDate } from "@/lib/utils/format";
 
 const overtimeSchema = z.object({
   otm_type: z.string().min(1, "Overtime type is required"),
@@ -146,7 +146,7 @@ export function OvertimeRequestForm({
 
   const selectedDate = form.watch("otm_date");
   const attendanceDateParam = selectedDate
-    ? formatDate(selectedDate, "yyyy-MM-dd")
+    ? format(selectedDate, "yyyy-MM-dd")
     : "";
   const { data: attendanceRows } = useOvertimeAttendance(attendanceDateParam);
 
@@ -257,12 +257,12 @@ export function OvertimeRequestForm({
       otId && existing
         ? {
             title: "Change this overtime request?",
-            description: `It will read ${otTypeLabel} on ${format(otDate, "MMM d, yyyy")}, ${otWindow} (${otHours} ${otHours === 1 ? "hour" : "hours"}).`,
+            description: `It will read ${otTypeLabel} on ${formatDate(otDate)}, ${otWindow} (${otHours} ${otHours === 1 ? "hour" : "hours"}).`,
             confirmText: "Save overtime",
           }
         : {
             title: `Send ${otHours} ${otHours === 1 ? "hour" : "hours"} of overtime?`,
-            description: `${otTypeLabel} on ${format(otDate, "EEE, MMM d")}, ${otWindow}. It joins your pending requests until it is approved.`,
+            description: `${otTypeLabel} on ${formatWeekdayDate(otDate)}, ${otWindow}. It joins your pending requests until it is approved.`,
             confirmText: "Send overtime",
           },
     );
@@ -330,7 +330,7 @@ export function OvertimeRequestForm({
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
                     {form.watch("otm_date")
-                      ? format(form.watch("otm_date"), "MM/dd/yyyy")
+                      ? formatDate(form.watch("otm_date"))
                       : "Select date"}
                   </Button>
                 </PopoverTrigger>

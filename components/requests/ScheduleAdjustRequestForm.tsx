@@ -38,6 +38,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDate, formatMonthDay } from "@/lib/utils/format";
 
 const schema = z.object({
   ScaSdatefrom: z.date({ message: "From date is required" }),
@@ -375,7 +376,7 @@ export function ScheduleAdjustRequestForm({ empId, scaId, onSuccess }: Props) {
       SchedDetail: details,
     };
 
-    const scaRange = `${format(values.ScaSdatefrom, "MMM d")} to ${format(values.ScaSdateto, "MMM d, yyyy")}`;
+    const scaRange = `${formatMonthDay(values.ScaSdatefrom)} to ${formatDate(values.ScaSdateto)}`;
     const scaWorkDay = details.find((d) => d.ScaDrest !== 1 && d.ScaDshiftstart && d.ScaDshiftend);
     const scaShift = scaWorkDay
       ? `${format(new Date(scaWorkDay.ScaDshiftstart as Date | string), "h:mm a")} to ${format(new Date(scaWorkDay.ScaDshiftend as Date | string), "h:mm a")}`
@@ -429,7 +430,7 @@ export function ScheduleAdjustRequestForm({ empId, scaId, onSuccess }: Props) {
                 <PopoverTrigger asChild>
                   <Button variant="outline" className="justify-start text-left font-normal">
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {format(form.watch("ScaSdatefrom"), "MM/dd/yyyy")}
+                    {formatDate(form.watch("ScaSdatefrom"))}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -462,7 +463,7 @@ export function ScheduleAdjustRequestForm({ empId, scaId, onSuccess }: Props) {
                 <PopoverTrigger asChild>
                   <Button variant="outline" className="justify-start text-left font-normal">
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {format(form.watch("ScaSdateto"), "MM/dd/yyyy")}
+                    {formatDate(form.watch("ScaSdateto"))}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -535,7 +536,7 @@ export function ScheduleAdjustRequestForm({ empId, scaId, onSuccess }: Props) {
               <TableBody>
                 {details.map((d, idx) => (
                   <TableRow key={idx}>
-                    <TableCell>{d.ScaDdate ? format(new Date(d.ScaDdate), "MM/dd/yyyy") : "-"}</TableCell>
+                    <TableCell>{formatDate(d.ScaDdate)}</TableCell>
                     <TableCell>
                       <Input
                         type="time"

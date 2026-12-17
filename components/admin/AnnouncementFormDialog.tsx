@@ -27,6 +27,8 @@ import {
   useCreateAnnouncement,
   useUpdateAnnouncement,
 } from "@/lib/hooks/useAdminAnnouncements";
+import { formatDate } from "@/lib/utils/format";
+import { DateField } from "@/components/ui/date-field";
 
 const REPEAT_OPTIONS = [
   { value: "0", label: "Once" },
@@ -45,13 +47,6 @@ const STATUS_OPTIONS = [
   { value: "1", label: "Active" },
   { value: "0", label: "Inactive" },
 ];
-
-function prettyDate(ymd: string) {
-  const d = new Date(`${ymd}T00:00:00`);
-  return Number.isNaN(d.getTime())
-    ? ymd
-    : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-}
 
 function toDateInput(val: string | null | undefined) {
   if (!val) return "";
@@ -122,7 +117,7 @@ export function AnnouncementFormDialog({ open, onClose, existing }: Props) {
 
     const shortHeadline =
       payload.an_headline.length > 40 ? `${payload.an_headline.slice(0, 40)}...` : payload.an_headline;
-    const showWindow = `${prettyDate(startDate)} to ${prettyDate(endDate)}`;
+    const showWindow = `${formatDate(startDate)} to ${formatDate(endDate)}`;
     const visibility =
       payload.an_status === 1
         ? `It appears in News on the home page from ${showWindow}.`
@@ -207,11 +202,11 @@ export function AnnouncementFormDialog({ open, onClose, existing }: Props) {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1">
               <Label>Start Date <span className="text-red-500">*</span></Label>
-              <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              <DateField value={startDate} onChange={setStartDate} />
             </div>
             <div className="space-y-1">
               <Label>End Date <span className="text-red-500">*</span></Label>
-              <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+              <DateField value={endDate} onChange={setEndDate} />
             </div>
           </div>
 

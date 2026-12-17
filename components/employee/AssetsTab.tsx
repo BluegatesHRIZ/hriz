@@ -10,6 +10,8 @@ import { Plus, Pencil, Trash2 } from "lucide-react";
 import { useToast } from "@/lib/hooks/use-toast";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useAssets, useAddAsset, useUpdateAsset, useDeleteAsset, type EmpAsset } from "@/lib/hooks/useEmployeeDetail";
+import { formatDate } from "@/lib/utils/format";
+import { DateField, dateToValue } from "@/components/ui/date-field";
 
 interface Props {
   empId: string;
@@ -18,11 +20,6 @@ interface Props {
 }
 
 const EMPTY: Omit<EmpAsset, "emp_asid"> = { emp_asitem: "", emp_assn: "", emp_asissue: null, emp_asreturn: null, emp_ascond: "" };
-
-function fmtDate(d: Date | null): string {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
-}
 
 export function AssetsTab({ empId, employeeName }: Props) {
   const who = employeeName || "this employee";
@@ -49,7 +46,7 @@ export function AssetsTab({ empId, employeeName }: Props) {
       title: editing ? "Update this asset?" : "Assign this asset?",
       description: editing
         ? `Your changes to ${form.emp_asitem || "this item"} on ${who}'s asset list will be saved.`
-        : `${form.emp_asitem || "This item"}${form.emp_assn ? ` (S/N ${form.emp_assn})` : ""} will be listed as issued to ${who}${form.emp_asissue ? ` on ${fmtDate(form.emp_asissue)}` : ""}.`,
+        : `${form.emp_asitem || "This item"}${form.emp_assn ? ` (S/N ${form.emp_assn})` : ""} will be listed as issued to ${who}${form.emp_asissue ? ` on ${formatDate(form.emp_asissue, "—")}` : ""}.`,
       confirmText: editing ? "Update asset" : "Assign asset",
     });
     if (!ok) return;
@@ -112,8 +109,8 @@ export function AssetsTab({ empId, employeeName }: Props) {
               <TableRow key={a.emp_asid}>
                 <TableCell>{a.emp_asitem ?? "—"}</TableCell>
                 <TableCell>{a.emp_assn ?? "—"}</TableCell>
-                <TableCell>{fmtDate(a.emp_asissue)}</TableCell>
-                <TableCell>{fmtDate(a.emp_asreturn)}</TableCell>
+                <TableCell>{formatDate(a.emp_asissue, "—")}</TableCell>
+                <TableCell>{formatDate(a.emp_asreturn, "—")}</TableCell>
                 <TableCell>{a.emp_ascond ?? "—"}</TableCell>
                 <TableCell className="flex gap-1">
                   <Button variant="ghost" size="icon" onClick={() => openEdit(a)}><Pencil className="h-4 w-4" /></Button>
@@ -140,11 +137,11 @@ export function AssetsTab({ empId, employeeName }: Props) {
               </div>
               <div className="space-y-1">
                 <Label>Date Issued</Label>
-                <Input type="date" value={form.emp_asissue ? new Date(form.emp_asissue).toISOString().substring(0, 10) : ""} onChange={(e) => setForm({ ...form, emp_asissue: e.target.value ? new Date(e.target.value) : null })} />
+                <DateField clearable value={dateToValue(form.emp_asissue)} onChange={(v) => setForm({ ...form, emp_asissue: v ? new Date(v) : null })} />
               </div>
               <div className="space-y-1">
                 <Label>Date Returned</Label>
-                <Input type="date" value={form.emp_asreturn ? new Date(form.emp_asreturn).toISOString().substring(0, 10) : ""} onChange={(e) => setForm({ ...form, emp_asreturn: e.target.value ? new Date(e.target.value) : null })} />
+                <DateField clearable value={dateToValue(form.emp_asreturn)} onChange={(v) => setForm({ ...form, emp_asreturn: v ? new Date(v) : null })} />
               </div>
             </div>
             <div className="space-y-1">

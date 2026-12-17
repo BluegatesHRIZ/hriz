@@ -54,10 +54,10 @@ import {
   weeklyFor,
 } from "./scheduleDates";
 import {
-  formatShortDate,
   listDates,
   weekdayOf,
 } from "@/lib/utils/scheduleDates";
+import { formatWeekdayDate } from "@/lib/utils/format";
 
 /** An unsaved cell. `day: null` clears the date's saved entry. */
 interface Draft {
@@ -527,7 +527,7 @@ export function ScheduleGridPanel() {
                         weekend ? "text-muted-foreground" : ""
                       }`}
                     >
-                      {formatShortDate(date)}
+                      {formatWeekdayDate(date)}
                     </th>
                   );
                 })}

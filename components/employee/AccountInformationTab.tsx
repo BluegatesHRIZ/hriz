@@ -28,6 +28,8 @@ import Image from "next/image";
 import { useUploadFile } from "@/lib/hooks/useUpload";
 import { IMAGE_ACCEPT, MAX_UPLOAD_LABEL } from "@/lib/storage/limits";
 import { useRouter } from "next/navigation";
+import { formatDate } from "@/lib/utils/format";
+import { DateField, dateToValue, toDateValue } from "@/components/ui/date-field";
 
 const accountSchema = z.object({
   EmpLast: z.string().min(1, "Last name is required"),
@@ -576,13 +578,16 @@ export function AccountInformationTab({
             <Label htmlFor="EmpBirthday">
               Birthday: <span className="text-red-500">*</span>
             </Label>
-            <Input
+            <DateField
               id="EmpBirthday"
-              type="date"
-              {...register("EmpBirthday", {
-                setValueAs: (value: string) =>
-                  value ? new Date(value) : undefined,
-              })}
+              value={dateToValue(watch("EmpBirthday"))}
+              max={toDateValue(new Date())}
+              onChange={(value) =>
+                setValue("EmpBirthday", new Date(value), {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                })
+              }
               className="bg-muted/30"
             />
             {errors.EmpBirthday && (
@@ -680,9 +685,7 @@ export function AccountInformationTab({
                 <p className="font-medium">{dep.DepName || "N/A"}</p>
                 <p className="text-sm text-muted-foreground">
                   {dep.DepRelation} -{" "}
-                  {dep.DepBirthday
-                    ? new Date(dep.DepBirthday).toLocaleDateString()
-                    : "N/A"}
+                  {formatDate(dep.DepBirthday, "N/A")}
                 </p>
               </div>
             ))}
@@ -708,13 +711,9 @@ export function AccountInformationTab({
                 <p className="font-medium">{his.HisCompany || "N/A"}</p>
                 <p className="text-sm text-muted-foreground">
                   {his.HisPosition} -{" "}
-                  {his.HisStartdate
-                    ? new Date(his.HisStartdate).toLocaleDateString()
-                    : "N/A"}{" "}
+                  {formatDate(his.HisStartdate, "N/A")}{" "}
                   to{" "}
-                  {his.HisEnddate
-                    ? new Date(his.HisEnddate).toLocaleDateString()
-                    : "Present"}
+                  {formatDate(his.HisEnddate, "Present")}
                 </p>
               </div>
             ))}

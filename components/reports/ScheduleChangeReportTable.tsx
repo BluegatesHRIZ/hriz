@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { Download, Send } from "lucide-react";
 import { useToast } from "@/lib/hooks/use-toast";
+import { formatDate } from "@/lib/utils/format";
 
 function firstOfMonth(): string {
   const now = new Date();
@@ -129,7 +130,7 @@ export function ScheduleChangeReportTable() {
                 <TableRow key={row.sca_did ?? `sca-${i}`}>
                   <TableCell>{row.sca_did}</TableCell>
                   <TableCell>{row.name}</TableCell>
-                  <TableCell>{row.sca_ddate}</TableCell>
+                  <TableCell>{formatDate(row.sca_ddate, "")}</TableCell>
                   <TableCell>{row.sca_dshiftstart}</TableCell>
                   <TableCell>{row.sca_dshiftend}</TableCell>
                   <TableCell>{row.sca_dbreakstart}</TableCell>

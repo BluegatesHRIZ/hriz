@@ -42,11 +42,11 @@ import type { EmployeeAdvance, LoanTerms } from "@/lib/types";
 import {
   emptyLoanTerms,
   estimatedEndDate,
-  formatInputDate,
   formatMoney,
   PAY_CUTOFF_LABEL,
   validateLoanTerms,
 } from "@/lib/utils/loanTerms";
+import { formatDate } from "@/lib/utils/format";
 
 interface AdvancesAndLoansTabProps {
   employee: EmployeeDetail;
@@ -129,7 +129,7 @@ export function AdvancesAndLoansTab({ employee }: AdvancesAndLoansTabProps) {
     }
     const ok = await confirm({
       title: `Add ₱${formatMoney(terms.loanAmount)} ${terms.loanType}?`,
-      description: `${employee.Account.EmpFirst} ${employee.Account.EmpLast} pays ₱${formatMoney(terms.installmentAmount)} per instalment, collected through payroll starting ${formatInputDate(terms.dateStart)}.`,
+      description: `${employee.Account.EmpFirst} ${employee.Account.EmpLast} pays ₱${formatMoney(terms.installmentAmount)} per instalment, collected through payroll starting ${formatDate(terms.dateStart)}.`,
       confirmText: "Add loan",
     });
     if (!ok) return;
@@ -244,7 +244,7 @@ export function AdvancesAndLoansTab({ employee }: AdvancesAndLoansTabProps) {
                       <TableCell>
                         <p className="font-medium text-foreground">{a.AdvType ?? "-"}</p>
                         <p className="text-xs text-muted-foreground">
-                          Issued {formatInputDate(a.AdvDateIssued)}
+                          Issued {formatDate(a.AdvDateIssued)}
                         </p>
                       </TableCell>
                       <TableCell className="text-right">
@@ -260,9 +260,9 @@ export function AdvancesAndLoansTab({ employee }: AdvancesAndLoansTabProps) {
                         <p className="text-xs text-muted-foreground">{scheduleOf(a)}</p>
                       </TableCell>
                       <TableCell>
-                        <p className="tabular text-foreground">{formatInputDate(a.AdvDateStart)}</p>
+                        <p className="tabular text-foreground">{formatDate(a.AdvDateStart)}</p>
                         <p className="tabular text-xs text-muted-foreground">
-                          Ends about {formatInputDate(endOf(a))}
+                          Ends about {formatDate(endOf(a))}
                         </p>
                       </TableCell>
                       <TableCell>

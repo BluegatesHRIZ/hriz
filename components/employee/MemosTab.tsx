@@ -11,6 +11,7 @@ import { Plus } from "lucide-react";
 import { useToast } from "@/lib/hooks/use-toast";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useMemos, useAddMemo, type EmpMemo } from "@/lib/hooks/useEmployeeDetail";
+import { formatDate } from "@/lib/utils/format";
 
 interface Props {
   empId: string;
@@ -20,11 +21,6 @@ interface Props {
 
 const MEMO_LEVELS = ["Warning", "Final Warning", "Commendation", "Notice", "Other"];
 const MEMO_TYPES = ["Written Warning", "Verbal Warning", "Suspension", "Award", "Notice to Explain", "Other"];
-
-function fmtDate(d: Date | null): string {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
-}
 
 export function MemosTab({ empId, employeeName }: Props) {
   const who = employeeName || "this employee";
@@ -80,7 +76,7 @@ export function MemosTab({ empId, employeeName }: Props) {
               <TableRow><TableCell colSpan={5} className="text-center py-8 text-muted-foreground">No memo records found.</TableCell></TableRow>
             ) : records.map((r) => (
               <TableRow key={r.emp_mmid}>
-                <TableCell className="whitespace-nowrap">{fmtDate(r.emp_mmlogdate)}</TableCell>
+                <TableCell className="whitespace-nowrap">{formatDate(r.emp_mmlogdate, "—")}</TableCell>
                 <TableCell>{r.emp_mmlev ?? "—"}</TableCell>
                 <TableCell>{r.emp_mmtype ?? "—"}</TableCell>
                 <TableCell>{r.emp_mmcode ?? "—"}</TableCell>

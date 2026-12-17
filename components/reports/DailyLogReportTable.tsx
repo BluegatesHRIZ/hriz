@@ -9,7 +9,6 @@ import {
 import { ReportPageShell } from "@/components/reports/ReportPageShell";
 import { Pagination } from "@/components/ui/Pagination";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Table,
@@ -21,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { Download, Send } from "lucide-react";
 import { useToast } from "@/lib/hooks/use-toast";
+import { DateField } from "@/components/ui/date-field";
 
 function today(): string {
   return format(new Date(), "yyyy-MM-dd");
@@ -62,11 +62,10 @@ export function DailyLogReportTable() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="dailylog-date">Date</Label>
-            <Input
+            <DateField
               id="dailylog-date"
-              type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={setDate}
             />
           </div>
           <div className="flex items-end gap-2">

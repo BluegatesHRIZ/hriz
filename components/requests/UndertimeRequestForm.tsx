@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/lib/hooks/use-toast";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { beforeAfter } from "@/lib/utils/requestLimit";
+import { formatDate, formatMonthDay } from "@/lib/utils/format";
 
 const undertimeSchema = z.object({
   UtmDate: z.date({ message: "Date is required" }),
@@ -143,11 +144,11 @@ export function UndertimeRequestForm({
       utId
         ? {
             title: "Save changes to this undertime?",
-            description: `The request moves to ${format(values.UtmDate, "MMM d, yyyy")}, ${utWindow}.`,
+            description: `The request moves to ${formatDate(values.UtmDate)}, ${utWindow}.`,
             confirmText: "Save undertime",
           }
         : {
-            title: `File undertime for ${format(values.UtmDate, "MMM d")}?`,
+            title: `File undertime for ${formatMonthDay(values.UtmDate)}?`,
             description: `You are filing for ${utWindow} on ${format(values.UtmDate, "EEEE")}. Approval comes next.`,
             confirmText: "File undertime",
           },
@@ -207,7 +208,7 @@ export function UndertimeRequestForm({
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
                     {form.watch("UtmDate")
-                      ? format(form.watch("UtmDate"), "MM/dd/yyyy")
+                      ? formatDate(form.watch("UtmDate"))
                       : "Select date"}
                   </Button>
                 </PopoverTrigger>

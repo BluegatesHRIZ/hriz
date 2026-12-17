@@ -57,23 +57,3 @@ export function startOfWeek(date: string): string {
   const dow = toUtc(date).getUTCDay(); // 0 = Sunday
   return addDays(date, dow === 0 ? -6 : 1 - dow);
 }
-
-/** "Mon, Dec 1" */
-export function formatShortDate(date: string): string {
-  return toUtc(date).toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
-
-/** "Dec 1, 2026" */
-export function formatLongDate(date: string): string {
-  return toUtc(date).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}

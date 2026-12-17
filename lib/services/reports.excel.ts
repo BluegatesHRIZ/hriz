@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { formatDate, formatDateTime } from "@/lib/utils/format";
 import type {
   AttendanceEmployeeDetail,
   AttendanceEmployeeHeader,
@@ -33,7 +34,47 @@ const HEADER_FILL: ExcelJS.FillPattern = {
 
 const HEADER_FONT: Partial<ExcelJS.Font> = { bold: true, size: 11 };
 
+/**
+ * A report date as a real Excel date, so the column still sorts and filters by
+ * date. `formatDateCells` gives it the app's "Dec. 15, 2026" look. Values that
+ * are not dates are left as they are.
+ */
+function excelDate(value: Date | string | null | undefined): Date | string | null {
+  if (!value) return null;
+  const text = value instanceof Date ? value.toISOString() : value;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
+  // ExcelJS writes the UTC parts of a Date.
+  return m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : text;
+}
+
+/** "Dec. 15, 2026 5:00 PM" for a DATETIME, whose wall clock is in the UTC parts. */
+function excelDateTime(value: Date | string | null | undefined): string | null {
+  if (!value) return null;
+  if (!(value instanceof Date)) return value;
+  return formatDateTime(
+    new Date(
+      value.getUTCFullYear(),
+      value.getUTCMonth(),
+      value.getUTCDate(),
+      value.getUTCHours(),
+      value.getUTCMinutes(),
+    ),
+  );
+}
+
+function formatDateCells(sheet: ExcelJS.Worksheet) {
+  sheet.eachRow((row) => {
+    row.eachCell((cell) => {
+      if (!(cell.value instanceof Date)) return;
+      // May is already whole, so it takes no period.
+      cell.numFmt = cell.value.getUTCMonth() === 4 ? "mmm d, yyyy" : 'mmm". "d, yyyy';
+      cell.alignment = { horizontal: "left" };
+    });
+  });
+}
+
 function autoSize(sheet: ExcelJS.Worksheet) {
+  formatDateCells(sheet);
   sheet.columns.forEach((column) => {
     if (!column.eachCell) return;
     let max = 8;
@@ -45,7 +86,9 @@ function autoSize(sheet: ExcelJS.Worksheet) {
           ? (value as { richText: { text: string }[] }).richText
               .map((t) => t.text)
               .join("")
-          : String(value);
+          : value instanceof Date
+            ? formatDate(value)
+            : String(value);
       if (text.length > max) max = text.length;
     });
     column.width = Math.min(max + 2, 50);
@@ -252,7 +295,7 @@ export async function buildAttendanceXlsx(
 
     for (const detail of employee.AttendanceDetails) {
       sheet.addRow([
-        detail.EmpDate,
+        excelDate(detail.EmpDate),
         detail.EmpDay,
         detail.EmpSchedule,
         detail.EmpClockedinandout,
@@ -311,12 +354,12 @@ export async function buildLeaveXlsx(
       row.department,
       row.location,
       row.lev_desc,
-      row.lea_sfrom,
-      row.lea_sto,
+      excelDate(row.lea_sfrom),
+      excelDate(row.lea_sto),
       row.lea_sreason,
       row.lea_swithpay,
       row.lea_swithoutpay,
-      row.lea_sapplieddate,
+      excelDate(row.lea_sapplieddate),
       row.status,
     ]);
   }
@@ -356,11 +399,11 @@ export async function buildOvertimeXlsx(
       row.name,
       row.department,
       row.location,
-      row.otm_date,
-      row.otm_from,
-      row.otm_to,
+      excelDate(row.otm_date),
+      excelDateTime(row.otm_from),
+      excelDateTime(row.otm_to),
       row.reason,
-      row.otm_applieddate,
+      excelDate(row.otm_applieddate),
       row.status,
       ...overtimeValues(row),
     ]);
@@ -464,7 +507,7 @@ export async function buildDailyLogXlsx(
 
   for (const row of rows) {
     sheet.addRow([
-      row.AttDate,
+      excelDate(row.AttDate),
       row.EmpId,
       row.EmpName,
       row.DepDesc,
@@ -504,11 +547,11 @@ export async function buildUndertimeReportXlsx(
     sheet.addRow([
       row.utm_id,
       row.name,
-      row.utm_date,
+      excelDate(row.utm_date),
       row.utm_from,
       row.utm_to,
       row.utm_reason,
-      row.utm_applieddate,
+      excelDate(row.utm_applieddate),
       row.status,
     ]);
   }
@@ -542,16 +585,16 @@ export async function buildScheduleChangeReportXlsx(
     sheet.addRow([
       row.sca_did,
       row.name,
-      row.sca_ddate,
+      excelDate(row.sca_ddate),
       row.sca_dshiftstart,
       row.sca_dshiftend,
       row.sca_dbreakstart,
       row.sca_dbreakend,
       row.sca_drest,
-      row.att_schin,
-      row.att_schout,
-      row.att_schbin,
-      row.att_schbout,
+      excelDateTime(row.att_schin),
+      excelDateTime(row.att_schout),
+      excelDateTime(row.att_schbin),
+      excelDateTime(row.att_schbout),
       row.att_restday,
       row.status,
     ]);
@@ -581,7 +624,7 @@ export async function buildCoaReportXlsx(
       row.name,
       row.coa_did,
       row.coa_dtype,
-      row.coa_ddate,
+      excelDate(row.coa_ddate),
       row.coa_dtime,
       row.coa_stypedetail,
       row.coa_sreason,
@@ -601,7 +644,7 @@ export async function buildBiologReportXlsx(
   styleHeader(sheet.getRow(1));
   for (const row of rows) {
     sheet.addRow([
-      row.bio_date,
+      excelDate(row.bio_date),
       row.bio_emp,
       row.bio_type,
       row.bio_time,

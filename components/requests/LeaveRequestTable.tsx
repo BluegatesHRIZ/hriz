@@ -18,7 +18,6 @@ import {
   useLeaveSummary,
   useLeaveTypes,
 } from "@/lib/hooks/useRequestManagement"
-import { format } from "date-fns"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Dialog,
@@ -30,6 +29,7 @@ import {
 } from "@/components/ui/dialog"
 import { useToast } from "@/lib/hooks/use-toast"
 import { useQueryClient } from "@tanstack/react-query"
+import { formatDate } from "@/lib/utils/format"
 
 interface LeaveRequestTableProps {
   leaves: LeaveGrid[]
@@ -117,15 +117,6 @@ export function LeaveRequestTable({
       setDetailDialogOpen(true)
     } else if (status === "pending") {
       router.push(`/request/leave/${leave.LeaSid}`)
-    }
-  }
-
-  const formatDate = (date: Date | string | null | undefined) => {
-    if (!date) return "-"
-    try {
-      return format(new Date(date), "MMM dd, yyyy")
-    } catch {
-      return "-"
     }
   }
 

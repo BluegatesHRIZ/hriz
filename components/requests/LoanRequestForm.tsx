@@ -18,6 +18,8 @@ import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { useToast } from "@/lib/hooks/use-toast";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { formatDate } from "@/lib/utils/format";
+import { DateField } from "@/components/ui/date-field";
 
 const loanSchema = z.object({
   LoaAmt: z.coerce.number().positive("Loan amount must be greater than zero"),
@@ -77,7 +79,7 @@ export function LoanRequestForm({ loanId, onSuccess }: LoanRequestFormProps) {
     const loanAmount = `PHP ${Number(values.LoaAmt).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const loanType = values.LoaType?.trim();
     const loanRelease = values.LoaExprelease
-      ? new Date(`${values.LoaExprelease}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+      ? formatDate(values.LoaExprelease)
       : "";
     const ok = await confirm(
       loanId
@@ -142,12 +144,13 @@ export function LoanRequestForm({ loanId, onSuccess }: LoanRequestFormProps) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Expected Release Date</Label>
-              <Input
-                type="date"
+              <Label htmlFor="loan-release">Expected Release Date</Label>
+              <DateField
+                id="loan-release"
+                clearable
                 value={form.watch("LoaExprelease") || ""}
-                onChange={(e) =>
-                  form.setValue("LoaExprelease", e.target.value, {
+                onChange={(value) =>
+                  form.setValue("LoaExprelease", value, {
                     shouldDirty: true,
                     shouldValidate: true,
                   })

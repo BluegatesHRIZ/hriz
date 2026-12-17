@@ -25,7 +25,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import {
   Table,
@@ -35,6 +34,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDate } from "@/lib/utils/format";
 
 const EMPLOYMENT_TYPES = [
   { value: 1, label: "Regular" },
@@ -321,7 +321,7 @@ export function WorkInformationTab({
                     !emp_datehired && "text-muted-foreground",
                   )}
                 >
-                  {emp_datehired ? format(emp_datehired, "PPP") : "Pick date"}
+                  {emp_datehired ? formatDate(emp_datehired) : "Pick date"}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
@@ -345,7 +345,7 @@ export function WorkInformationTab({
                     !emp_dateexp && "text-muted-foreground",
                   )}
                 >
-                  {emp_dateexp ? format(emp_dateexp, "PPP") : "Pick date"}
+                  {emp_dateexp ? formatDate(emp_dateexp) : "Pick date"}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
@@ -369,7 +369,7 @@ export function WorkInformationTab({
                     !emp_datereg && "text-muted-foreground",
                   )}
                 >
-                  {emp_datereg ? format(emp_datereg, "PPP") : "Pick date"}
+                  {emp_datereg ? formatDate(emp_datereg) : "Pick date"}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">

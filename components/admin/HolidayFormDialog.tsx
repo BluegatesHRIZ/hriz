@@ -28,6 +28,8 @@ import {
   useHolidayTypes,
 } from "@/lib/hooks/useAdminHolidays";
 import { useAdminLocations } from "@/lib/hooks/useAdminMasterfile";
+import { formatDate } from "@/lib/utils/format";
+import { DateField } from "@/components/ui/date-field";
 
 const REPEAT_OPTIONS = [
   { value: "Yearly", label: "Yearly" },
@@ -38,13 +40,6 @@ const STATUS_OPTIONS = [
   { value: "1", label: "Active" },
   { value: "0", label: "Inactive" },
 ];
-
-function prettyDate(ymd: string) {
-  const d = new Date(`${ymd}T00:00:00`);
-  return Number.isNaN(d.getTime())
-    ? ymd
-    : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-}
 
 function toDateInput(val: string | null | undefined) {
   if (!val) return "";
@@ -112,7 +107,7 @@ export function HolidayFormDialog({ open, onClose, existing }: Props) {
       location === "__all__"
         ? "all locations"
         : locations.find((l) => l.loc_id === location)?.loc_desc ?? location;
-    const when = prettyDate(date);
+    const when = formatDate(date);
     const oldDate = existing ? toDateInput(existing.hol_date) : "";
     const ok = await confirm(
       existing
@@ -120,7 +115,7 @@ export function HolidayFormDialog({ open, onClose, existing }: Props) {
             title: `Update ${existing.hol_name ?? payload.hol_name}?`,
             description:
               oldDate && oldDate !== date
-                ? `It moves from ${prettyDate(oldDate)} to ${when}, as a ${typeName} for ${where}. Attendance on the new date is computed as a holiday.`
+                ? `It moves from ${formatDate(oldDate)} to ${when}, as a ${typeName} for ${where}. Attendance on the new date is computed as a holiday.`
                 : `${payload.hol_name} on ${when} is saved as a ${typeName} for ${where}.`,
             confirmText: "Update holiday",
           }
@@ -158,7 +153,7 @@ export function HolidayFormDialog({ open, onClose, existing }: Props) {
         <div className="space-y-4 py-2">
           <div className="space-y-1">
             <Label>Date <span className="text-red-500">*</span></Label>
-            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <DateField value={date} onChange={setDate} />
           </div>
 
           <div className="space-y-1">

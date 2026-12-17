@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dialog";
 import { ChevronDown, ChevronRight, Download, Filter, RefreshCw, Send } from "lucide-react";
 import { useToast } from "@/lib/hooks/use-toast";
+import { formatDate } from "@/lib/utils/format";
 
 function firstOfMonth(): string {
   const now = new Date();
@@ -344,7 +345,7 @@ function AttendanceDetailGrid({ row }: { row: AttendanceEmployeeHeaderDTO }) {
           <TableBody>
             {paged.map((detail) => (
               <TableRow key={`${detail.EmpId}-${detail.EmpDate}`}>
-                <TableCell className="py-1.5">{formatDate(detail.EmpDate)}</TableCell>
+                <TableCell className="py-1.5">{formatDate(detail.EmpDate, "")}</TableCell>
                 <TableCell className="py-1.5">{detail.EmpDay}</TableCell>
                 <TableCell className="py-1.5">{detail.EmpShift}</TableCell>
                 <TableCell className="py-1.5">{detail.EmpSchedule}</TableCell>
@@ -449,11 +450,3 @@ function MultiSelect({
   );
 }
 
-function formatDate(raw: string | null): string {
-  if (!raw) return "";
-  try {
-    return format(new Date(raw), "MM/dd/yyyy");
-  } catch {
-    return raw;
-  }
-}

@@ -41,6 +41,7 @@ import {
   monthYear,
   type CreateRunInput,
 } from "@/lib/hooks/usePayrollRuns";
+import { formatDate } from "@/lib/utils/format";
 
 /**
  * Payroll runs, ported from the legacy Blazor page (`HRIZ_Payroll.razor`).
@@ -57,14 +58,6 @@ function StatusBadge({ status }: { status: string | null }) {
     status === "1" ? "default" : status === "5" ? "outline" : "secondary";
   return <Badge variant={variant}>{label}</Badge>;
 }
-
-const fmtDay = (d: string | null | undefined) => {
-  if (!d) return "";
-  const t = new Date(d.length === 10 ? `${d}T00:00:00` : d);
-  return Number.isNaN(t.getTime())
-    ? d
-    : t.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-};
 
 export function PayrollRunManager() {
   const { toast } = useToast();
@@ -102,7 +95,7 @@ export function PayrollRunManager() {
       employees.length === 0
         ? "every payable employee"
         : `${employees.length} employee${employees.length === 1 ? "" : "s"}`;
-    const range = `${fmtDay(input.from)} to ${fmtDay(input.to)}`;
+    const range = `${formatDate(input.from)} to ${formatDate(input.to)}`;
     const monthName = new Date(input.year, input.month - 1, 1).toLocaleDateString("en-US", {
       month: "long",
       year: "numeric",
@@ -226,7 +219,7 @@ export function PayrollRunManager() {
                       {r.description}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
-                      {r.postedDate ? r.postedDate.slice(0, 10) : r.from}
+                      {formatDate(r.postedDate ? r.postedDate.slice(0, 10) : r.from, "—")}
                     </TableCell>
                     <TableCell>
                       {/* Saved reopens the dialog in the legacy app; here it

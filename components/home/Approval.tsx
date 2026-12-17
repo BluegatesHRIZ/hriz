@@ -27,6 +27,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { useConfirm } from "@/components/ui/confirm-dialog"
+import { formatDate } from "@/lib/utils/format"
 
 const ITEMS_PER_PAGE = 5
 
@@ -93,11 +94,7 @@ export function Approval() {
   const kindOf = (a: ApprovalDTO) => (a.Fa_Module || "request").toLowerCase()
   const filedOn = (a: ApprovalDTO) =>
     a.Fa_Datetime
-      ? new Date(a.Fa_Datetime).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        })
+      ? formatDate(a.Fa_Datetime)
       : null
   const joinList = (parts: string[]) =>
     parts.length <= 1
@@ -554,9 +551,7 @@ export function Approval() {
                                 <p className="text-sm font-semibold">{item.Fa_Module || "N/A"}</p>
                                 <p className="text-sm text-foreground">{item.employee || item.Fa_Emp || "N/A"}</p>
                                 <p className="text-sm text-muted-foreground text-right">
-                                  {item.Fa_Datetime
-                                    ? new Date(item.Fa_Datetime).toLocaleDateString()
-                                    : "N/A"}
+                                  {formatDate(item.Fa_Datetime, "N/A")}
                                 </p>
                               </div>
                             </div>
@@ -646,9 +641,7 @@ export function Approval() {
                                 <p className="text-sm font-semibold">{item.Fa_Module || "N/A"}</p>
                                 <p className="text-xs text-muted-foreground">{item.employee || item.Fa_Emp || "N/A"}</p>
                                 <p className="text-xs text-muted-foreground">
-                                  {item.Fa_Datetime
-                                    ? new Date(item.Fa_Datetime).toLocaleDateString()
-                                    : "N/A"}
+                                  {formatDate(item.Fa_Datetime, "N/A")}
                                 </p>
                               </div>
                             </div>
@@ -849,34 +842,16 @@ function LeaveDetailView({ detail }: { detail: Record<string, unknown> }) {
     LeaDampm?: string
   }> | undefined
 
-  const formatDate = (date: string | Date | undefined) => {
-    if (!date) return ""
-    return new Date(date).toLocaleDateString("en-US", {
-      month: "numeric",
-      day: "numeric",
-      year: "numeric",
-    })
-  }
-
-  const formatLongDate = (date: string | Date | undefined) => {
-    if (!date) return ""
-    return new Date(date).toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    })
-  }
-
   return (
     <div className="detail-container">
       <div className="flex-container">
         <div>
           <label>Leave Start:</label>
-          <p className="apprv-detail">{formatDate(leaSfrom) || "-"}</p>
+          <p className="apprv-detail">{formatDate(leaSfrom)}</p>
         </div>
         <div>
           <label>Leave End:</label>
-          <p className="apprv-detail">{formatDate(leaSto) || "-"}</p>
+          <p className="apprv-detail">{formatDate(leaSto)}</p>
         </div>
       </div>
       <div className="flex-container">
@@ -939,7 +914,7 @@ function LeaveDetailView({ detail }: { detail: Record<string, unknown> }) {
             <tbody>
               {leavedetail.map((d, idx: number) => (
                 <tr key={idx} className="border-b">
-                  <td className="p-2">{formatLongDate(d.LeaDdate) || "-"}</td>
+                  <td className="p-2">{formatDate(d.LeaDdate)}</td>
                   <td className="p-2">
                     {d.LeaDtype === "W"
                       ? "Whole Day"
@@ -964,15 +939,6 @@ function OvertimeDetailView({ detail }: { detail: Record<string, unknown> }) {
   const otm_to = detail.otm_to as string | Date | undefined
   const otm_reason = detail.otm_reason as string | undefined
 
-  const formatDate = (date: string | Date | undefined) => {
-    if (!date) return ""
-    return new Date(date).toLocaleDateString("en-US", {
-      month: "numeric",
-      day: "numeric",
-      year: "numeric",
-    })
-  }
-
   const formatTime = (date: string | Date | undefined) => {
     if (!date) return ""
     const d = new Date(date)
@@ -988,7 +954,7 @@ function OvertimeDetailView({ detail }: { detail: Record<string, unknown> }) {
       <div className="flex-container">
         <div>
           <label>Date:</label>
-          <p className="apprv-detail">{formatDate(otm_date) || "-"}</p>
+          <p className="apprv-detail">{formatDate(otm_date)}</p>
         </div>
         <div>
           <label>Type:</label>
@@ -1025,15 +991,6 @@ function UndertimeDetailView({ detail }: { detail: Record<string, unknown> }) {
   const utmTo = detail.UtmTo as string | undefined
   const utmReason = detail.UtmReason as string | undefined
 
-  const formatDate = (date: string | Date | undefined) => {
-    if (!date) return ""
-    return new Date(date).toLocaleDateString("en-US", {
-      month: "numeric",
-      day: "numeric",
-      year: "numeric",
-    })
-  }
-
   const formatTime12Hr = (timeStr: string | undefined) => {
     if (!timeStr) return ""
     try {
@@ -1053,7 +1010,7 @@ function UndertimeDetailView({ detail }: { detail: Record<string, unknown> }) {
       <div className="flex-container">
         <div>
           <label>Date:</label>
-          <p className="apprv-detail">{formatDate(utmDate) || "-"}</p>
+          <p className="apprv-detail">{formatDate(utmDate)}</p>
         </div>
       </div>
       <div className="flex-container">
@@ -1089,15 +1046,6 @@ function CoaDetailView({ detail }: { detail: Record<string, unknown> }) {
     CoaDtime?: string
     CoaDtype?: string
   }> | undefined
-
-  const formatDate = (date: string | Date | undefined) => {
-    if (!date) return ""
-    return new Date(date).toLocaleDateString("en-US", {
-      month: "numeric",
-      day: "numeric",
-      year: "numeric",
-    })
-  }
 
   const formatTime = (timeStr: string | undefined) => {
     if (!timeStr) return ""
@@ -1148,7 +1096,7 @@ function CoaDetailView({ detail }: { detail: Record<string, unknown> }) {
             <tbody>
               {coaDetails.map((d, idx: number) => (
                 <tr key={idx} className="border-b">
-                  <td className="p-2">{formatDate(d.CoaDdate) || "-"}</td>
+                  <td className="p-2">{formatDate(d.CoaDdate)}</td>
                   <td className="p-2">{formatTime(d.CoaDtime) || "-"}</td>
                   <td className="p-2">{d.CoaDtype === "I" ? "In" : "Out"}</td>
                 </tr>
@@ -1174,24 +1122,6 @@ function ScheduleDetailView({ detail }: { detail: Record<string, unknown> }) {
     ScaDrest?: number
   }> | undefined
 
-  const formatDate = (date: string | Date | undefined) => {
-    if (!date) return ""
-    return new Date(date).toLocaleDateString("en-US", {
-      month: "numeric",
-      day: "numeric",
-      year: "numeric",
-    })
-  }
-
-  const formatLongDate = (date: string | Date | undefined) => {
-    if (!date) return ""
-    return new Date(date).toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    })
-  }
-
   const formatTime12Hr = (timeStr: string | undefined) => {
     if (!timeStr) return ""
     try {
@@ -1211,11 +1141,11 @@ function ScheduleDetailView({ detail }: { detail: Record<string, unknown> }) {
       <div className="flex-container">
         <div>
           <label>Date Start:</label>
-          <p className="apprv-detail">{formatDate(scaSdatefrom) || "-"}</p>
+          <p className="apprv-detail">{formatDate(scaSdatefrom)}</p>
         </div>
         <div>
           <label>Date End:</label>
-          <p className="apprv-detail">{formatDate(scaSdateto) || "-"}</p>
+          <p className="apprv-detail">{formatDate(scaSdateto)}</p>
         </div>
       </div>
       <div className="flex-container">
@@ -1242,7 +1172,7 @@ function ScheduleDetailView({ detail }: { detail: Record<string, unknown> }) {
             <tbody>
               {schedDetail.map((d, idx: number) => (
                 <tr key={idx} className="border-b">
-                  <td className="p-2">{formatLongDate(d.ScaDdate) || "-"}</td>
+                  <td className="p-2">{formatDate(d.ScaDdate)}</td>
                   <td className="p-2">{formatTime12Hr(d.ScaDshiftstart) || "-"}</td>
                   <td className="p-2">{formatTime12Hr(d.ScaDbreakstart) || "-"}</td>
                   <td className="p-2">{formatTime12Hr(d.ScaDbreakend) || "-"}</td>

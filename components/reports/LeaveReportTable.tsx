@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { Download, Send } from "lucide-react";
 import { useToast } from "@/lib/hooks/use-toast";
+import { formatDate } from "@/lib/utils/format";
 
 function firstOfMonth(): string {
   const now = new Date();
@@ -132,11 +133,11 @@ export function LeaveReportTable() {
                   <TableCell>{row.department}</TableCell>
                   <TableCell>{row.location}</TableCell>
                   <TableCell>{row.lev_desc}</TableCell>
-                  <TableCell>{formatDate(row.lea_sfrom)}</TableCell>
-                  <TableCell>{formatDate(row.lea_sto)}</TableCell>
+                  <TableCell>{formatDate(row.lea_sfrom, "")}</TableCell>
+                  <TableCell>{formatDate(row.lea_sto, "")}</TableCell>
                   <TableCell>{row.lea_sreason}</TableCell>
                   <TableCell>{row.lea_swithpay}</TableCell>
-                  <TableCell>{formatDate(row.lea_sapplieddate)}</TableCell>
+                  <TableCell>{formatDate(row.lea_sapplieddate, "")}</TableCell>
                   <TableCell>{row.status}</TableCell>
                 </TableRow>
               ))}
@@ -149,11 +150,3 @@ export function LeaveReportTable() {
   );
 }
 
-function formatDate(raw: string | null): string {
-  if (!raw) return "";
-  try {
-    return format(new Date(raw), "MM/dd/yyyy");
-  } catch {
-    return raw;
-  }
-}
