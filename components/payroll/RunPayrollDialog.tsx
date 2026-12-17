@@ -474,6 +474,7 @@ function RunPayrollForm({
                   </th>
                   <th className="px-3 py-2.5 text-left font-medium">Id</th>
                   <th className="px-3 py-2.5 text-left font-medium">Employee</th>
+                  <th className="whitespace-nowrap px-3 py-2.5 text-left font-medium">Branch Code</th>
                   <th className="px-3 py-2.5 text-left font-medium">Location</th>
                   <th className="px-3 py-2.5 text-left font-medium">Department</th>
                   <th className="px-3 py-2.5 text-left font-medium">Position</th>
@@ -483,20 +484,20 @@ function RunPayrollForm({
                 {employees.isLoading ? (
                   Array.from({ length: 5 }).map((_, i) => (
                     <tr key={i} className="border-b last:border-0">
-                      <td colSpan={6} className="px-3 py-2.5">
+                      <td colSpan={7} className="px-3 py-2.5">
                         <div className="h-4 animate-pulse rounded bg-muted" />
                       </td>
                     </tr>
                   ))
                 ) : employees.isError ? (
                   <tr>
-                    <td colSpan={6} className="px-3 py-10 text-center text-destructive">
+                    <td colSpan={7} className="px-3 py-10 text-center text-destructive">
                       Could not load employees.
                     </td>
                   </tr>
                 ) : rows.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-3 py-10 text-center text-muted-foreground">
+                    <td colSpan={7} className="px-3 py-10 text-center text-muted-foreground">
                       {search
                         ? `No employees match “${search}”.`
                         : branches.length
@@ -532,6 +533,9 @@ function RunPayrollForm({
                               no salary
                             </span>
                           )}
+                        </td>
+                        <td className="px-3 py-2 font-mono text-xs text-muted-foreground">
+                          {e.branchCode ?? "—"}
                         </td>
                         <td className="px-3 py-2 text-muted-foreground">{e.location ?? "—"}</td>
                         <td className="px-3 py-2 text-muted-foreground">{e.department ?? "—"}</td>

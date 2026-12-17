@@ -6,7 +6,14 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { PasswordInput } from "@/components/ui/PasswordInput"
-import { useDeviceStatus, useRegisterDevice } from "@/lib/hooks/useDevice"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { useDeviceLocations, useDeviceStatus, useRegisterDevice } from "@/lib/hooks/useDevice"
 import type { DeviceRegisterCredentials, DeviceStatus } from "@/lib/types/devices"
 
 export type DeviceStep =
@@ -131,6 +138,8 @@ function RegisterStep({
   const [empId, setEmpId] = useState(known?.EmpId ?? "")
   const [password, setPassword] = useState(known?.EmpPswd ?? "")
   const [name, setName] = useState("")
+  const [location, setLocation] = useState("")
+  const locations = useDeviceLocations()
   const [missing, setMissing] = useState<string | null>(null)
   const register = useRegisterDevice()
 
@@ -147,8 +156,12 @@ function RegisterStep({
       }
       sent = { EmpId: empId.trim(), EmpPswd: password, external_id: known?.external_id }
     }
+    if (!location) {
+      setMissing("Choose the location of this device.")
+      return
+    }
     register.mutate(
-      { credentials: sent, name },
+      { credentials: sent, name, location },
       { onSuccess: (r) => onRegistered(sent, r.keyId, r.ter_code, r.status) },
     )
   }
@@ -187,6 +200,36 @@ function RegisterStep({
             />
           </>
         )}
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="device_location">Location</Label>
+          <Select
+            value={location}
+            onValueChange={setLocation}
+            disabled={register.isPending || !locations.data?.length}
+          >
+            <SelectTrigger id="device_location" className="w-full">
+              <SelectValue
+                placeholder={locations.isLoading ? "Loading locations…" : "Select the branch this device is in"}
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {(locations.data ?? []).map((l) => (
+                <SelectItem key={l.id} value={l.id}>
+                  {l.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {locations.isError && (
+            <p className="text-xs text-destructive">
+              Could not load the locations.{" "}
+              <button type="button" className="underline" onClick={() => locations.refetch()}>
+                Try again
+              </button>
+            </p>
+          )}
+        </div>
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="device_name">Device name (optional)</Label>

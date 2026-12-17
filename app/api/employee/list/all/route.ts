@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/prisma"
 import { verifyToken } from "@/lib/auth/jwt-edge"
 import { parsePagination, paginate } from "@/lib/pagination"
 import { getAvatarUrls } from "@/lib/services/avatars.service"
+import { branchCode } from "@/lib/utils/branch"
 
 /**
  * GET /api/employee/list/all
@@ -122,7 +123,7 @@ export async function GET(request: NextRequest) {
     const [departments, positions, locations, salaried, avatars] = await Promise.all([
       prisma.department.findMany({ select: { dep_id: true, dep_desc: true } }),
       prisma.position.findMany({ select: { pst_id: true, pst_desc: true } }),
-      prisma.location.findMany({ select: { loc_id: true, loc_desc: true } }),
+      prisma.location.findMany({ select: { loc_id: true, loc_desc: true, loc_code: true } }),
       ids.length
         ? prisma.empsalary.findMany({
             where: { emp_salstatus: 1, emp_id: { in: ids } },
@@ -137,12 +138,14 @@ export async function GET(request: NextRequest) {
     const depMap = new Map(departments.map((d) => [d.dep_id, d.dep_desc]))
     const posMap = new Map(positions.map((p) => [p.pst_id, p.pst_desc]))
     const locMap = new Map(locations.map((l) => [l.loc_id, l.loc_desc]))
+    const locCodeMap = new Map(locations.map((l) => [l.loc_id, branchCode(l)]))
 
     const enriched = employees.map((e) => ({
       ...e,
       emp_dept_desc: e.emp_dept ? depMap.get(e.emp_dept) ?? null : null,
       emp_pos_desc: e.emp_pos ? posMap.get(e.emp_pos) ?? null : null,
       emp_loc_desc: e.emp_loc ? locMap.get(e.emp_loc) ?? null : null,
+      emp_loc_code: e.emp_loc ? locCodeMap.get(e.emp_loc) ?? e.emp_loc : null,
       has_salary: hasSalary.has(e.emp_id),
       emp_avatar_url: avatars.get(e.emp_id) ?? null,
     }))

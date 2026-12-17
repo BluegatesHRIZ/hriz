@@ -25,6 +25,7 @@ import { prisma } from "@/lib/db/prisma";
 import { computePayslip, type ComputeResult } from "./compute";
 import {
   loadSettings,
+  loadSystemAccounts,
   loadBrackets,
   loadOvertimeRates,
   loadSalaries,
@@ -150,7 +151,11 @@ export async function computeRun(code: string, options: RunOptions = {}): Promis
     selection = previous.map((p) => p.pyd_emp ?? "").filter(Boolean);
   }
 
-  const payable = [...new Set([...attendance.keys(), ...salaries.keys()])];
+  // The admin login is a system account, never someone to pay.
+  const systemAccounts = await loadSystemAccounts();
+  const payable = [...new Set([...attendance.keys(), ...salaries.keys()])].filter(
+    (e) => !systemAccounts.has(e),
+  );
   // An empty selection anywhere means "everyone payable".
   const candidates = (
     selection.length > 0 ? payable.filter((e) => selection.includes(e)) : payable

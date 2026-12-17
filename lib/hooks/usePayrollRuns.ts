@@ -24,6 +24,8 @@ export interface PayrollSlip {
   pk: string;
   employee: string | null;
   name: string | null;
+  /** Branch code of the employee's current location, or its id when no code is set. */
+  branch: string | null;
   basic: number;
   premiums: number;
   timeDeductions: number;
@@ -97,6 +99,8 @@ export interface CreateRunInput {
 export interface PayrollEmployee {
   id: string;
   name: string;
+  /** Branch code, or the location id when no code is set. */
+  branchCode: string | null;
   location: string | null;
   department: string | null;
   position: string | null;
@@ -113,6 +117,7 @@ interface EmployeeListRow {
   emp_dept_desc: string | null;
   emp_pos_desc: string | null;
   emp_loc_desc: string | null;
+  emp_loc_code: string | null;
   has_salary: boolean;
 }
 
@@ -120,6 +125,7 @@ function toPayrollEmployee(r: EmployeeListRow): PayrollEmployee {
   return {
     id: r.emp_id,
     name: [r.emp_last, r.emp_first].filter(Boolean).join(", ") || r.emp_id,
+    branchCode: r.emp_loc_code,
     location: r.emp_loc_desc,
     department: r.emp_dept_desc,
     position: r.emp_pos_desc,
