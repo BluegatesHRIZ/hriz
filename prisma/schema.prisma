@@ -811,6 +811,7 @@ model pay_header {
   pyh_type       String?   @db.VarChar(50)
   pyh_desc       String?   @db.VarChar(100)
   pyh_loan       String?   @default("1") @db.VarChar(1)
+  pyh_benefit    String?   @default("0") @db.VarChar(1)
   pyh_govt       String?   @default("1") @db.VarChar(1)
   pyh_phl        String?   @default("1") @db.VarChar(1)
   pyh_sss        String?   @default("1") @db.VarChar(1)

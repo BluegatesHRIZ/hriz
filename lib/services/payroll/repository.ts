@@ -17,6 +17,7 @@ import { prisma } from "@/lib/db/prisma";
 import { recomputeAttendance } from "@/lib/services/attendance-recompute";
 import { PREMIUM_BUCKETS, type PremiumBucket } from "./premiums";
 import type { AttendanceDay, Advance, Adjustment } from "./deductions";
+import type { Benefit } from "./compute";
 import type { LeaveApplication } from "./leave";
 import type {
   SssBracket,
@@ -165,6 +166,8 @@ export async function loadAttendance(
       att_restday = '1' AS restday,
       COALESCE(att_holiday, 'N') AS holiday,
       att_fin IS NOT NULL AND att_fout IS NOT NULL AS haspunch,
+      att_fin IS NOT NULL AS hasin,
+      att_fout IS NOT NULL AS hasout,
       HOUR(att_late) * 60 + MINUTE(att_late) AS late_min,
       HOUR(att_undertime) * 60 + MINUTE(att_undertime) AS ut_min,
       ${bucketCols}
@@ -185,6 +188,8 @@ export async function loadAttendance(
       restDay: Boolean(Number(row.restday)),
       holiday: String(row.holiday ?? "N"),
       hasPunch: Boolean(Number(row.haspunch)),
+      hasIn: Boolean(Number(row.hasin)),
+      hasOut: Boolean(Number(row.hasout)),
       lateMinutes: Number(row.late_min ?? 0),
       undertimeMinutes: Number(row.ut_min ?? 0),
     });
@@ -287,6 +292,35 @@ export async function loadAdvances(): Promise<Map<string, Advance[]>> {
       status: r.emp_adstatus,
     });
     out.set(r.emp_id, list);
+  }
+  return out;
+}
+
+/**
+ * Amounts on each employee's Benefits tab, keyed by employee.
+ *
+ * Only earnings that appear on the payslip can be paid, so a benefit filed
+ * under any other component is left out.
+ */
+export async function loadBenefits(): Promise<Map<string, Benefit[]>> {
+  const [rows, payable] = await Promise.all([
+    prisma.empbenefit.findMany({
+      where: { emb_amt: { gt: 0 } },
+      orderBy: [{ emb_id: "asc" }, { emb_ctr: "asc" }],
+    }),
+    prisma.comded.findMany({
+      where: { cd_slip: "1", cd_type: "C" },
+      select: { cd_code: true },
+    }),
+  ]);
+  const codes = new Set(payable.map((c) => c.cd_code));
+
+  const out = new Map<string, Benefit[]>();
+  for (const r of rows) {
+    if (!r.emb_id || !r.emb_bcode || !codes.has(r.emb_bcode)) continue;
+    const list = out.get(r.emb_id) ?? [];
+    list.push({ code: r.emb_bcode, amount: r.emb_amt ?? 0, description: r.emb_desc });
+    out.set(r.emb_id, list);
   }
   return out;
 }

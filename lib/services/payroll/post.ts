@@ -22,7 +22,7 @@
 import type { Prisma } from "../../../src/generated/prisma/client";
 
 import { prisma } from "@/lib/db/prisma";
-import { computePayslip, type ComputeResult } from "./compute";
+import { computePayslip, type Benefit, type ComputeResult } from "./compute";
 import {
   loadSettings,
   loadSystemAccounts,
@@ -32,6 +32,7 @@ import {
   loadAttendance,
   loadLeave,
   loadAdvances,
+  loadBenefits,
   loadAdjustments,
   loadComponentRules,
   prepareAttendance,
@@ -122,7 +123,7 @@ export async function computeRun(code: string, options: RunOptions = {}): Promis
   // overlaid onto `attendance` before payroll reads it.
   if (!options.skipRecompute) await prepareAttendance(from, to);
 
-  const [settings, brackets, otRates, salaries, attendance, leave, advances, componentRules] =
+  const [settings, brackets, otRates, salaries, attendance, leave, advances, benefits, componentRules] =
     await Promise.all([
       loadSettings(),
       loadBrackets(),
@@ -131,6 +132,7 @@ export async function computeRun(code: string, options: RunOptions = {}): Promis
       loadAttendance(from, to),
       loadLeave(from, to),
       loadAdvances(),
+      header.pyh_benefit === "1" ? loadBenefits() : new Map<string, Benefit[]>(),
       loadComponentRules(),
     ]);
 
@@ -188,6 +190,7 @@ export async function computeRun(code: string, options: RunOptions = {}): Promis
         pagibigMode: contributionModeFromFlag(header.pyh_pag),
         applyTax: header.pyh_tax !== "0",
         applyLoans: header.pyh_loan !== "0",
+        applyBenefits: header.pyh_benefit === "1",
       },
       salary: {
         amount: salary.amount,
@@ -202,6 +205,7 @@ export async function computeRun(code: string, options: RunOptions = {}): Promis
       overtimeRates: otRates,
       brackets,
       advances: advances.get(employee) ?? [],
+      benefits: benefits.get(employee) ?? [],
       adjustments: adjustments.get(employee) ?? [],
       componentRules,
     });

@@ -37,6 +37,9 @@ export interface AttendanceDay {
   holiday: string;
   /** Both `att_fin` and `att_fout` present, i.e. the employee actually worked. */
   hasPunch: boolean;
+  /** `att_fin` / `att_fout` on their own; only the run review needs them. */
+  hasIn?: boolean;
+  hasOut?: boolean;
   /** `att_late` in whole minutes (already net of `set_graceperiod`). */
   lateMinutes: number;
   /** `att_undertime` in whole minutes. */

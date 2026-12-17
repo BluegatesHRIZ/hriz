@@ -94,6 +94,7 @@ function defaultForm() {
     to: `${year}-${pad(month)}-15`,
     description: "",
     loan: true,
+    benefits: true,
     tax: "2" as "2" | "0",
     sss: "2" as ContributionFlag,
     philhealth: "2" as ContributionFlag,
@@ -242,6 +243,7 @@ function RunPayrollForm({
         description,
         type: form.type,
         loan: form.loan,
+        benefits: form.benefits,
         tax: form.tax,
         sss: form.sss,
         philhealth: form.philhealth,
@@ -373,17 +375,29 @@ function RunPayrollForm({
 
           <div className="rounded-lg border bg-muted/20 p-3">
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Loan Deduction
+              Loans and Benefits
             </h3>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="rp-loan"
-                checked={form.loan}
-                onCheckedChange={(v) => setForm((f) => ({ ...f, loan: v === true }))}
-              />
-              <Label htmlFor="rp-loan" className="cursor-pointer font-normal">
-                Load Loan
-              </Label>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="rp-loan"
+                  checked={form.loan}
+                  onCheckedChange={(v) => setForm((f) => ({ ...f, loan: v === true }))}
+                />
+                <Label htmlFor="rp-loan" className="cursor-pointer font-normal">
+                  Load Loan
+                </Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="rp-benefits"
+                  checked={form.benefits}
+                  onCheckedChange={(v) => setForm((f) => ({ ...f, benefits: v === true }))}
+                />
+                <Label htmlFor="rp-benefits" className="cursor-pointer font-normal">
+                  Load Benefits
+                </Label>
+              </div>
             </div>
           </div>
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth/jwt-edge";
+import { otherAmounts, type SlipLine } from "@/lib/services/payroll/slipTotals";
 import { prisma } from "@/lib/db/prisma";
 import { parsePagination, paginate } from "@/lib/pagination";
 
@@ -68,30 +69,28 @@ export async function GET(request: NextRequest) {
 
     const [headers, amounts] = await Promise.all([
       prisma.pay_header.findMany({ where: { pyh_code: { in: codes } } }),
-      prisma.pay_amounts.findMany({ where: { pya_code: { in: codes } } }),
+      // Payslip lines are keyed by payslip, not by run.
+      prisma.pay_amounts.findMany({ where: { pya_code: { in: details.map((d) => d.pyd_pk) } } }),
     ]);
+    const slipComponents = await prisma.comded.findMany({
+      where: { cd_slip: "1", cd_code: { in: [...new Set(amounts.map((a) => a.pya_def))] } },
+      select: { cd_code: true },
+    });
+    const onSlip = new Set(slipComponents.map((c) => c.cd_code));
 
     const headerMap = new Map(headers.map((h) => [h.pyh_code, h]));
 
-    // Group pay_amounts by code for O(1) lookup
-    const amountsMap = new Map<string, typeof amounts>();
+    const linesByPayslip = new Map<string, SlipLine[]>();
     for (const a of amounts) {
-      const list = amountsMap.get(a.pya_code) ?? [];
-      list.push(a);
-      amountsMap.set(a.pya_code, list);
+      if (!onSlip.has(a.pya_def)) continue;
+      const list = linesByPayslip.get(a.pya_code) ?? [];
+      list.push({ code: a.pya_def, type: a.pya_cd, amount: a.pya_amt, isAdjustment: a.pya_adj === 1 });
+      linesByPayslip.set(a.pya_code, list);
     }
 
     const result: UserPayslipDTO[] = details.map((d) => {
       const header = headerMap.get(d.pyd_code ?? "");
-      const codeAmounts = amountsMap.get(d.pyd_code ?? "") ?? [];
-
-      const otherEarnings = codeAmounts
-        .filter((a) => a.pya_cd === "C")
-        .reduce((sum, a) => sum + (a.pya_amt ?? 0), 0);
-
-      const otherDeductions = codeAmounts
-        .filter((a) => a.pya_cd === "D")
-        .reduce((sum, a) => sum + (a.pya_amt ?? 0), 0);
+      const other = otherAmounts(linesByPayslip.get(d.pyd_pk) ?? [], d.pyd_comp ?? 0);
 
       return {
         pyd_pk: d.pyd_pk,
@@ -108,8 +107,8 @@ export async function GET(request: NextRequest) {
         pyd_phic: d.pyd_phic ?? 0,
         pyd_hdmf: d.pyd_hdmf ?? 0,
         pyd_tloan: d.pyd_tloan ?? 0,
-        otherEarnings,
-        otherDeductions,
+        otherEarnings: other.earnings,
+        otherDeductions: other.deductions,
       };
     });
 

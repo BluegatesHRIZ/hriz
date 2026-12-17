@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
       month, year, period, from, to, description, type,
       // Legacy Run Payroll dialog fields. Contributions are Full/Half/None
       // ('2'/'1'/'0'); tax is With/Without ('2'/'0'); loan is a checkbox.
-      loan = true, tax = "2", sss = "2", philhealth = "2", pagibig = "2",
+      loan = true, benefits = false, tax = "2", sss = "2", philhealth = "2", pagibig = "2",
       // "save" parks the header at status 5 without computing; anything else
       // creates it unposted, ready to generate.
       action = "generate",
@@ -114,6 +114,7 @@ export async function POST(request: NextRequest) {
         pyh_desc: description ?? `Payroll ${month}/${year} period ${period}`,
         pyh_status: action === "save" ? RUN_SAVED : RUN_UNPOSTED,
         pyh_loan: loan ? "1" : "0",
+        pyh_benefit: benefits === true ? "1" : "0",
         pyh_govt: "2",
         pyh_tax: flag(tax, false),
         pyh_sss: flag(sss),

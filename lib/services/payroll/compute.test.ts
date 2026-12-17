@@ -12,6 +12,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { computePayslip, type ComputeInput } from "./compute";
+import type { ComponentRules } from "./types";
 import type { SssBracket, PhilhealthBracket, PagibigBracket, TaxBracket } from "./statutory";
 
 function sss(over: Partial<SssBracket>): SssBracket {
@@ -368,4 +369,60 @@ test("a monthly employee is not charged an absence for an unworked holiday", () 
   );
   assert.equal(r.quantities.absentDays, 0);
   assert.equal(r.timeDeductions, 0);
+});
+
+const COLA = { code: "CD16", amount: 750, description: "Monthly COLA" };
+const RULES: ComponentRules = new Map(
+  (
+    [
+      ["CD1", "C", true], ["CD3", "C", true], ["CD4", "C", false], ["CD11", "D", true],
+      ["CD12", "D", true], ["CD13", "D", true], ["CD16", "C", true], ["CD5", "C", false],
+    ] as const
+  ).map(([code, type, taxable]) => [
+    code,
+    { code, type, taxable, onSlip: true, description: null },
+  ]),
+);
+
+test("benefits are ignored unless the run loads them", () => {
+  const without = computePayslip(input());
+  const off = computePayslip(input({ benefits: [COLA] }));
+  assert.deepEqual(off, without);
+});
+
+test("a loaded benefit adds to gross and net as its own payslip line", () => {
+  const period = { ...PERIOD, applyBenefits: true };
+  const base = computePayslip(input());
+  const r = computePayslip(input({ period, benefits: [COLA] }));
+  assert.equal(r.benefits, 750);
+  assert.equal(r.grossEarnings, base.grossEarnings + 750);
+  assert.ok(Math.abs(r.net - (base.net + 750)) < 1e-9);
+  const line = r.components.find((c) => c.code === "CD16");
+  assert.deepEqual([line?.type, line?.amount, line?.description, line?.isAdjustment], ["C", 750, "Monthly COLA", undefined]);
+});
+
+test("a benefit is taxed only when its component is taxable", () => {
+  const period = { ...PERIOD, applyBenefits: true };
+  const base = computePayslip(input({ componentRules: RULES }));
+  const taxed = computePayslip(input({ period, componentRules: RULES, benefits: [COLA] }));
+  const untaxed = computePayslip(
+    input({ period, componentRules: RULES, benefits: [{ ...COLA, code: "CD5" }] }),
+  );
+  assert.equal(taxed.taxableIncome, base.taxableIncome + 750);
+  assert.equal(untaxed.taxableIncome, base.taxableIncome);
+  assert.equal(untaxed.benefits, 750);
+});
+
+test("an allowance or de minimis set on the salary record is not paid again as a benefit", () => {
+  const period = { ...PERIOD, applyBenefits: true };
+  const benefits = [
+    { code: "CD3", amount: 1000, description: null },
+    { code: "CD4", amount: 500, description: null },
+  ];
+  const salary = { amount: 15000, type: "S" as const };
+  const both = computePayslip(input({ period, benefits, salary: { ...salary, allowance: 1200 } }));
+  assert.equal(both.benefits, 500); // CD3 comes from the salary record
+  assert.equal(both.grossEarnings, 15000 + 1200 + 500);
+  const neither = computePayslip(input({ period, benefits, salary }));
+  assert.equal(neither.benefits, 1500);
 });

@@ -48,6 +48,7 @@ export type Pay_headerMinAggregateOutputType = {
   pyh_type: string | null
   pyh_desc: string | null
   pyh_loan: string | null
+  pyh_benefit: string | null
   pyh_govt: string | null
   pyh_phl: string | null
   pyh_sss: string | null
@@ -70,6 +71,7 @@ export type Pay_headerMaxAggregateOutputType = {
   pyh_type: string | null
   pyh_desc: string | null
   pyh_loan: string | null
+  pyh_benefit: string | null
   pyh_govt: string | null
   pyh_phl: string | null
   pyh_sss: string | null
@@ -92,6 +94,7 @@ export type Pay_headerCountAggregateOutputType = {
   pyh_type: number
   pyh_desc: number
   pyh_loan: number
+  pyh_benefit: number
   pyh_govt: number
   pyh_phl: number
   pyh_sss: number
@@ -128,6 +131,7 @@ export type Pay_headerMinAggregateInputType = {
   pyh_type?: true
   pyh_desc?: true
   pyh_loan?: true
+  pyh_benefit?: true
   pyh_govt?: true
   pyh_phl?: true
   pyh_sss?: true
@@ -150,6 +154,7 @@ export type Pay_headerMaxAggregateInputType = {
   pyh_type?: true
   pyh_desc?: true
   pyh_loan?: true
+  pyh_benefit?: true
   pyh_govt?: true
   pyh_phl?: true
   pyh_sss?: true
@@ -172,6 +177,7 @@ export type Pay_headerCountAggregateInputType = {
   pyh_type?: true
   pyh_desc?: true
   pyh_loan?: true
+  pyh_benefit?: true
   pyh_govt?: true
   pyh_phl?: true
   pyh_sss?: true
@@ -281,6 +287,7 @@ export type Pay_headerGroupByOutputType = {
   pyh_type: string | null
   pyh_desc: string | null
   pyh_loan: string | null
+  pyh_benefit: string | null
   pyh_govt: string | null
   pyh_phl: string | null
   pyh_sss: string | null
@@ -326,6 +333,7 @@ export type pay_headerWhereInput = {
   pyh_type?: Prisma.StringNullableFilter<"pay_header"> | string | null
   pyh_desc?: Prisma.StringNullableFilter<"pay_header"> | string | null
   pyh_loan?: Prisma.StringNullableFilter<"pay_header"> | string | null
+  pyh_benefit?: Prisma.StringNullableFilter<"pay_header"> | string | null
   pyh_govt?: Prisma.StringNullableFilter<"pay_header"> | string | null
   pyh_phl?: Prisma.StringNullableFilter<"pay_header"> | string | null
   pyh_sss?: Prisma.StringNullableFilter<"pay_header"> | string | null
@@ -348,6 +356,7 @@ export type pay_headerOrderByWithRelationInput = {
   pyh_type?: Prisma.SortOrderInput | Prisma.SortOrder
   pyh_desc?: Prisma.SortOrderInput | Prisma.SortOrder
   pyh_loan?: Prisma.SortOrderInput | Prisma.SortOrder
+  pyh_benefit?: Prisma.SortOrderInput | Prisma.SortOrder
   pyh_govt?: Prisma.SortOrderInput | Prisma.SortOrder
   pyh_phl?: Prisma.SortOrderInput | Prisma.SortOrder
   pyh_sss?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -374,6 +383,7 @@ export type pay_headerWhereUniqueInput = Prisma.AtLeast<{
   pyh_type?: Prisma.StringNullableFilter<"pay_header"> | string | null
   pyh_desc?: Prisma.StringNullableFilter<"pay_header"> | string | null
   pyh_loan?: Prisma.StringNullableFilter<"pay_header"> | string | null
+  pyh_benefit?: Prisma.StringNullableFilter<"pay_header"> | string | null
   pyh_govt?: Prisma.StringNullableFilter<"pay_header"> | string | null
   pyh_phl?: Prisma.StringNullableFilter<"pay_header"> | string | null
   pyh_sss?: Prisma.StringNullableFilter<"pay_header"> | string | null
@@ -396,6 +406,7 @@ export type pay_headerOrderByWithAggregationInput = {
   pyh_type?: Prisma.SortOrderInput | Prisma.SortOrder
   pyh_desc?: Prisma.SortOrderInput | Prisma.SortOrder
   pyh_loan?: Prisma.SortOrderInput | Prisma.SortOrder
+  pyh_benefit?: Prisma.SortOrderInput | Prisma.SortOrder
   pyh_govt?: Prisma.SortOrderInput | Prisma.SortOrder
   pyh_phl?: Prisma.SortOrderInput | Prisma.SortOrder
   pyh_sss?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -426,6 +437,7 @@ export type pay_headerScalarWhereWithAggregatesInput = {
   pyh_type?: Prisma.StringNullableWithAggregatesFilter<"pay_header"> | string | null
   pyh_desc?: Prisma.StringNullableWithAggregatesFilter<"pay_header"> | string | null
   pyh_loan?: Prisma.StringNullableWithAggregatesFilter<"pay_header"> | string | null
+  pyh_benefit?: Prisma.StringNullableWithAggregatesFilter<"pay_header"> | string | null
   pyh_govt?: Prisma.StringNullableWithAggregatesFilter<"pay_header"> | string | null
   pyh_phl?: Prisma.StringNullableWithAggregatesFilter<"pay_header"> | string | null
   pyh_sss?: Prisma.StringNullableWithAggregatesFilter<"pay_header"> | string | null
@@ -448,6 +460,7 @@ export type pay_headerCreateInput = {
   pyh_type?: string | null
   pyh_desc?: string | null
   pyh_loan?: string | null
+  pyh_benefit?: string | null
   pyh_govt?: string | null
   pyh_phl?: string | null
   pyh_sss?: string | null
@@ -470,6 +483,7 @@ export type pay_headerUncheckedCreateInput = {
   pyh_type?: string | null
   pyh_desc?: string | null
   pyh_loan?: string | null
+  pyh_benefit?: string | null
   pyh_govt?: string | null
   pyh_phl?: string | null
   pyh_sss?: string | null
@@ -492,6 +506,7 @@ export type pay_headerUpdateInput = {
   pyh_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_desc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_loan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pyh_benefit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_govt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_phl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_sss?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -514,6 +529,7 @@ export type pay_headerUncheckedUpdateInput = {
   pyh_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_desc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_loan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pyh_benefit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_govt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_phl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_sss?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -536,6 +552,7 @@ export type pay_headerCreateManyInput = {
   pyh_type?: string | null
   pyh_desc?: string | null
   pyh_loan?: string | null
+  pyh_benefit?: string | null
   pyh_govt?: string | null
   pyh_phl?: string | null
   pyh_sss?: string | null
@@ -558,6 +575,7 @@ export type pay_headerUpdateManyMutationInput = {
   pyh_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_desc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_loan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pyh_benefit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_govt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_phl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_sss?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -580,6 +598,7 @@ export type pay_headerUncheckedUpdateManyInput = {
   pyh_type?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_desc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_loan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pyh_benefit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_govt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_phl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pyh_sss?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -608,6 +627,7 @@ export type pay_headerCountOrderByAggregateInput = {
   pyh_type?: Prisma.SortOrder
   pyh_desc?: Prisma.SortOrder
   pyh_loan?: Prisma.SortOrder
+  pyh_benefit?: Prisma.SortOrder
   pyh_govt?: Prisma.SortOrder
   pyh_phl?: Prisma.SortOrder
   pyh_sss?: Prisma.SortOrder
@@ -636,6 +656,7 @@ export type pay_headerMaxOrderByAggregateInput = {
   pyh_type?: Prisma.SortOrder
   pyh_desc?: Prisma.SortOrder
   pyh_loan?: Prisma.SortOrder
+  pyh_benefit?: Prisma.SortOrder
   pyh_govt?: Prisma.SortOrder
   pyh_phl?: Prisma.SortOrder
   pyh_sss?: Prisma.SortOrder
@@ -658,6 +679,7 @@ export type pay_headerMinOrderByAggregateInput = {
   pyh_type?: Prisma.SortOrder
   pyh_desc?: Prisma.SortOrder
   pyh_loan?: Prisma.SortOrder
+  pyh_benefit?: Prisma.SortOrder
   pyh_govt?: Prisma.SortOrder
   pyh_phl?: Prisma.SortOrder
   pyh_sss?: Prisma.SortOrder
@@ -688,6 +710,7 @@ export type pay_headerSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   pyh_type?: boolean
   pyh_desc?: boolean
   pyh_loan?: boolean
+  pyh_benefit?: boolean
   pyh_govt?: boolean
   pyh_phl?: boolean
   pyh_sss?: boolean
@@ -712,6 +735,7 @@ export type pay_headerSelectScalar = {
   pyh_type?: boolean
   pyh_desc?: boolean
   pyh_loan?: boolean
+  pyh_benefit?: boolean
   pyh_govt?: boolean
   pyh_phl?: boolean
   pyh_sss?: boolean
@@ -724,7 +748,7 @@ export type pay_headerSelectScalar = {
   pyh_posteddate?: boolean
 }
 
-export type pay_headerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"pyh_code" | "pyh_month" | "pyh_year" | "pyh_per" | "pyh_from" | "pyh_to" | "pyh_type" | "pyh_desc" | "pyh_loan" | "pyh_govt" | "pyh_phl" | "pyh_sss" | "pyh_pag" | "pyh_tax" | "pyh_status" | "pyh_user" | "pyh_logdate" | "pyh_postedby" | "pyh_posteddate", ExtArgs["result"]["pay_header"]>
+export type pay_headerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"pyh_code" | "pyh_month" | "pyh_year" | "pyh_per" | "pyh_from" | "pyh_to" | "pyh_type" | "pyh_desc" | "pyh_loan" | "pyh_benefit" | "pyh_govt" | "pyh_phl" | "pyh_sss" | "pyh_pag" | "pyh_tax" | "pyh_status" | "pyh_user" | "pyh_logdate" | "pyh_postedby" | "pyh_posteddate", ExtArgs["result"]["pay_header"]>
 
 export type $pay_headerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "pay_header"
@@ -739,6 +763,7 @@ export type $pay_headerPayload<ExtArgs extends runtime.Types.Extensions.Internal
     pyh_type: string | null
     pyh_desc: string | null
     pyh_loan: string | null
+    pyh_benefit: string | null
     pyh_govt: string | null
     pyh_phl: string | null
     pyh_sss: string | null
@@ -1127,6 +1152,7 @@ export interface pay_headerFieldRefs {
   readonly pyh_type: Prisma.FieldRef<"pay_header", 'String'>
   readonly pyh_desc: Prisma.FieldRef<"pay_header", 'String'>
   readonly pyh_loan: Prisma.FieldRef<"pay_header", 'String'>
+  readonly pyh_benefit: Prisma.FieldRef<"pay_header", 'String'>
   readonly pyh_govt: Prisma.FieldRef<"pay_header", 'String'>
   readonly pyh_phl: Prisma.FieldRef<"pay_header", 'String'>
   readonly pyh_sss: Prisma.FieldRef<"pay_header", 'String'>
