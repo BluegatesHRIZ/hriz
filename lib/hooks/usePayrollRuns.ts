@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, ApiError } from "@/lib/api/client";
 import type { Paginated } from "@/lib/pagination";
 import { queryKeys } from "@/lib/hooks/queries";
+import type { AdjustmentFileResult, PayrollRunReview } from "@/lib/types";
 
 /** Data hooks for the Run Payroll module (`/payroll`). */
 
@@ -69,6 +70,7 @@ export interface PayrollRunSettings {
   period: number | null;
   tax: boolean;
   loans: boolean;
+  benefits: boolean;
   sss: ContributionMode;
   philhealth: ContributionMode;
   pagibig: ContributionMode;
@@ -86,6 +88,8 @@ export interface CreateRunInput {
   description?: string;
   type?: string;
   loan?: boolean;
+  /** Pay each employee's Benefits tab. */
+  benefits?: boolean;
   /** With ("2") / Without ("0") — tax has no half. */
   tax?: "2" | "0";
   sss?: ContributionFlag;
@@ -177,6 +181,7 @@ function authHeaders() {
 export const payrollKeys = {
   runs: (year?: number) => ["payroll", "runs", year ?? "all"] as const,
   run: (code: string) => ["payroll", "run", code] as const,
+  review: (code: string) => ["payroll", "review", code] as const,
   employees: ["payroll", "employees"] as const,
   types: ["payroll", "types"] as const,
 };
@@ -338,6 +343,7 @@ export function useComputeRun() {
     onSuccess: (_data, vars) => {
       qc.invalidateQueries({ queryKey: ["payroll", "runs"] });
       qc.invalidateQueries({ queryKey: payrollKeys.run(vars.code) });
+      qc.invalidateQueries({ queryKey: payrollKeys.review(vars.code) });
     },
   });
 }
@@ -462,6 +468,58 @@ export function useSaveAdjustments(code: string) {
     onSuccess: (_d, vars) => {
       qc.invalidateQueries({ queryKey: payslipKey(code, vars.pk) });
       qc.invalidateQueries({ queryKey: payrollKeys.run(code) });
+    },
+  });
+}
+
+// ---------------------------------------- review and adjustment file ------
+
+/** Discrepancies and undecided requests in a run's period. */
+export function usePayrollRunReview(code: string) {
+  return useQuery({
+    queryKey: payrollKeys.review(code),
+    queryFn: () =>
+      apiFetch<PayrollRunReview>(`/payroll/runs/${code}/review`, { headers: authHeaders() }),
+  });
+}
+
+/** Files go through fetch directly: `apiFetch` only sends and reads JSON. */
+async function fetchFile(path: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(`/api${path}`, { ...init, headers: authHeaders() });
+  if (response.ok) return response;
+  const body = (await response.json().catch(() => null)) as { message?: string } | null;
+  throw new ApiError(body?.message ?? "Request failed", response.status);
+}
+
+export function useAdjustmentTemplate(code: string) {
+  return useMutation({
+    mutationFn: async () => {
+      const response = await fetchFile(`/payroll/runs/${code}/adjustments`);
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `adjustments_${code}.xlsx`;
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+  });
+}
+
+/** Checks the file; saves it too when `save` is set and every row is good. */
+export function useUploadAdjustments(code: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ file, save }: { file: File; save: boolean }) => {
+      const body = new FormData();
+      body.append("file", file);
+      if (save) body.append("save", "1");
+      const response = await fetchFile(`/payroll/runs/${code}/adjustments`, { method: "POST", body });
+      return (await response.json()) as AdjustmentFileResult;
+    },
+    onSuccess: (result) => {
+      if (!result.saved) return;
+      qc.invalidateQueries({ queryKey: payrollKeys.run(code) });
+      qc.invalidateQueries({ queryKey: ["payroll", "slip", code] });
     },
   });
 }

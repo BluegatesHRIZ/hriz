@@ -91,6 +91,15 @@ export const CD_DE_MINIMIS = "CD4";
 /** `comded` code for allowances. */
 export const CD_ALLOWANCE = "CD3";
 
+/** An amount from the employee's Benefits tab (`empbenefit`), paid every payout. */
+export interface Benefit {
+  /** `emb_bcode` - the `comded` component it is paid under. */
+  code: string;
+  amount: number;
+  /** `emb_desc`. */
+  description: string | null;
+}
+
 /** Everything one payslip needs. */
 export interface ComputeInput {
   employee: string;
@@ -115,6 +124,8 @@ export interface ComputeInput {
     /** Tax is With/Without only — the legacy dialog offers no half. */
     applyTax?: boolean;
     applyLoans?: boolean;
+    /** Off unless the run was created with "Load Benefits". */
+    applyBenefits?: boolean;
     /**
      * Whether premiums and allowances enter taxable income.
      *
@@ -179,6 +190,9 @@ export interface ComputeInput {
   /** Running `empadvance` rows. */
   advances?: Advance[];
 
+  /** The employee's Benefits tab. */
+  benefits?: Benefit[];
+
   /** `pay_adjust` rows for this payslip. */
   adjustments?: Adjustment[];
 
@@ -205,6 +219,7 @@ export interface ComputeResult {
   statutoryEmployer: number;
   tax: number;
   loans: number;
+  benefits: number;
   adjustmentCredits: number;
   adjustmentDeductions: number;
   totalDeductions: number;
@@ -239,6 +254,7 @@ export function computePayslip(input: ComputeInput): ComputeResult {
     overtimeRates = {},
     brackets,
     advances = [],
+    benefits: employeeBenefits = [],
     adjustments = [],
     componentRules,
   } = input;
@@ -298,6 +314,17 @@ export function computePayslip(input: ComputeInput): ComputeResult {
   // than being hardcoded, so the payslip reflects what `comded` actually says.
   const allowance = salary.allowance ?? 0;
   const deMinimis = salary.deMinimis ?? 0;
+  // Allowance and De Minimis can be set on the salary record as well as on the
+  // Benefits tab. The salary record wins, so nobody is paid the same one twice.
+  const benefitLines = period.applyBenefits
+    ? employeeBenefits.filter(
+        (b) =>
+          b.amount > 0 &&
+          !(b.code === CD_ALLOWANCE && allowance) &&
+          !(b.code === CD_DE_MINIMIS && deMinimis),
+      )
+    : [];
+  const benefits = benefitLines.reduce((s, b) => s + b.amount, 0);
   const isTaxable = (code: string, fallback = true) =>
     componentRules?.get(code)?.taxable ?? fallback;
 
@@ -314,6 +341,15 @@ export function computePayslip(input: ComputeInput): ComputeResult {
       code: CD_DE_MINIMIS, type: "C", amount: deMinimis, taxable: isTaxable(CD_DE_MINIMIS),
     });
   }
+  components.push(
+    ...benefitLines.map((b) => ({
+      code: b.code,
+      type: "C" as const,
+      amount: b.amount,
+      taxable: isTaxable(b.code),
+      description: b.description ?? undefined,
+    })),
+  );
   if (premiums.totalAmount) {
     const c = premiumComponent(premiums);
     components.push({ ...c, taxable: isTaxable(c.code) });
@@ -337,7 +373,7 @@ export function computePayslip(input: ComputeInput): ComputeResult {
     ? taxableFromComponents(components, componentRules)
     : taxableIncome({
         basic,
-        taxableEarnings: premiums.totalAmount + allowance + deMinimis,
+        taxableEarnings: premiums.totalAmount + allowance + deMinimis + benefits,
         timeDeductions,
         statutoryEmployee,
         includeEarnings: period.includeEarningsInTax ?? false,
@@ -372,7 +408,7 @@ export function computePayslip(input: ComputeInput): ComputeResult {
 
   // --- 8. totals -----------------------------------------------------------
   const grossEarnings =
-    basic + premiums.totalAmount + allowance + deMinimis + adjustmentCredits;
+    basic + premiums.totalAmount + allowance + deMinimis + benefits + adjustmentCredits;
   const totalDeductions =
     timeDeductions + statutoryEmployee + tax.amount + loans + adjustmentDeductions;
   const net = grossEarnings - totalDeductions;
@@ -387,6 +423,7 @@ export function computePayslip(input: ComputeInput): ComputeResult {
     statutoryEmployer,
     tax: tax.amount,
     loans,
+    benefits,
     adjustmentCredits,
     adjustmentDeductions,
     totalDeductions,

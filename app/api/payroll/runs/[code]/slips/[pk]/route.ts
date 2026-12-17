@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { authorizeApiRequest } from "@/lib/auth/authorization";
+import { replaceAdjustments } from "@/lib/services/payroll/adjustments";
 import { RUN_POSTED } from "@/lib/services/payroll/post";
 
 /**
@@ -151,10 +152,10 @@ export async function PUT(
       .filter((a) => Number(a.amount) !== 0)
       .map((a) => ({
         code: String(a.code ?? ""),
-        type: (a.type ?? "C").toUpperCase() === "D" ? "D" : "C",
+        type: (a.type ?? "C").toUpperCase() === "D" ? ("D" as const) : ("C" as const),
         description: String(a.description ?? "").slice(0, 100),
         amount: Math.abs(Number(a.amount) || 0),
-        taxable: a.taxable ? 1 : 0,
+        taxable: a.taxable === true,
       }));
 
     const unknown = rows.filter((r) => !validCodes.has(r.code)).map((r) => r.code);
@@ -165,35 +166,7 @@ export async function PUT(
       );
     }
 
-    // Keep adjustment counters clear of the computed lines' range.
-    const existing = await prisma.pay_amounts.findMany({
-      where: { pya_code: pk },
-      select: { pya_ctr: true },
-      orderBy: { pya_ctr: "desc" },
-      take: 1,
-    });
-    let ctr = (existing[0]?.pya_ctr ?? 0) + 1;
-
-    await prisma.$transaction(async (tx) => {
-      await tx.pay_amounts.deleteMany({
-        where: { pya_code: pk, pya_adj: ADJUSTMENT_FLAG },
-      });
-      for (const r of rows) {
-        await tx.pay_amounts.create({
-          data: {
-            pya_code: pk,
-            pya_ctr: ctr++,
-            pya_def: r.code,
-            pya_desc: r.description,
-            pya_cd: r.type,
-            pya_amt: r.amount,
-            pya_eramt: 0,
-            pya_tax: r.taxable,
-            pya_adj: ADJUSTMENT_FLAG,
-          },
-        });
-      }
-    });
+    await prisma.$transaction((tx) => replaceAdjustments(tx, pk, rows));
 
     return NextResponse.json({
       pk,

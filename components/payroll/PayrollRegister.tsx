@@ -3,9 +3,11 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowLeft,
   Calculator,
   ChevronRight,
+  FileSpreadsheet,
   PlayCircle,
   Undo2,
 } from "lucide-react";
@@ -27,9 +29,12 @@ import {
 import { useToast } from "@/lib/hooks/use-toast";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
+import { AdjustmentFileDialog } from "./AdjustmentFileDialog";
 import { PayslipDetailDialog } from "./PayslipDetailDialog";
+import { RunReviewPanel, reviewWarning } from "./RunReviewPanel";
 import {
   usePayrollRun,
+  usePayrollRunReview,
   useComputeRun,
   usePostRun,
   useUnpostRun,
@@ -130,6 +135,7 @@ function RunSettings({ settings }: { settings: PayrollRunSettings }) {
       off: settings.pagibig === "none",
     },
     { label: "Loans", value: settings.loans ? "Deducted" : "Not deducted", off: !settings.loans },
+    { label: "Benefits", value: settings.benefits ? "Paid" : "Not paid", off: !settings.benefits },
   ];
 
   return (
@@ -164,11 +170,13 @@ export function PayrollRegister({ code }: { code: string }) {
   const { toast } = useToast();
   const askConfirm = useConfirm();
   const detail = usePayrollRun(code);
+  const warning = reviewWarning(usePayrollRunReview(code).data);
   const computeRun = useComputeRun();
   const postRun = usePostRun();
   const unpostRun = useUnpostRun();
 
   const [confirm, setConfirm] = useState<"post" | "unpost" | null>(null);
+  const [fileOpen, setFileOpen] = useState(false);
   const [openSlip, setOpenSlip] = useState<string | null>(null);
   const [page, setPage] = useState(1);
 
@@ -193,10 +201,10 @@ export function PayrollRegister({ code }: { code: string }) {
       description: e instanceof Error ? e.message : undefined,
     });
 
-  const handleGenerate = async () => {
+  const handleGenerate = async (title = `Recompute run ${code}?`) => {
     const range = run?.from && run?.to ? ` for ${formatDate(run.from)} to ${formatDate(run.to)}` : "";
     const ok = await askConfirm({
-      title: `Recompute run ${code}?`,
+      title,
       description: `All ${slips.length} payslip${slips.length === 1 ? "" : "s"}${range} are computed again, so any change to salaries or adjustments shows up.`,
       confirmText: "Regenerate payslips",
     });
@@ -263,7 +271,7 @@ export function PayrollRegister({ code }: { code: string }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isPosted ? (
             <Button
               variant="outline"
@@ -276,7 +284,14 @@ export function PayrollRegister({ code }: { code: string }) {
             <>
               <Button
                 variant="outline"
-                onClick={handleGenerate}
+                onClick={() => setFileOpen(true)}
+                disabled={slips.length === 0}
+              >
+                <FileSpreadsheet className="h-4 w-4" /> Adjustments
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleGenerate()}
                 disabled={computeRun.isPending}
               >
                 <Calculator className="h-4 w-4" />
@@ -294,6 +309,8 @@ export function PayrollRegister({ code }: { code: string }) {
       </div>
 
       {detail.data?.settings && <RunSettings settings={detail.data.settings} />}
+
+      {slips.length > 0 && <RunReviewPanel code={code} />}
 
       <CardWithHeader
         title="Register"
@@ -476,6 +493,13 @@ export function PayrollRegister({ code }: { code: string }) {
         }}
       />
 
+      <AdjustmentFileDialog
+        code={code}
+        open={fileOpen}
+        onOpenChange={setFileOpen}
+        onSaved={() => void handleGenerate("Adjustments saved. Regenerate now?")}
+      />
+
       <AlertDialog open={confirm !== null} onOpenChange={(o) => !o && setConfirm(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -489,6 +513,12 @@ export function PayrollRegister({ code }: { code: string }) {
                 ? "Posting finalises the register, advances every loan balance and updates year-to-date totals. It can be reversed with Unpost, but review the figures first."
                 : "This reverses the loan balances and year-to-date totals this run applied, and returns it to unposted so it can be regenerated."}
             </AlertDialogDescription>
+            {confirm === "post" && warning && (
+              <p className="flex gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                This run still has {warning}. You can post anyway.
+              </p>
+            )}
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

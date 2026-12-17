@@ -23,6 +23,8 @@ const COARSE_ROUTE_PERMISSIONS: Record<string, bigint> = {
   scheduleManagement: PERMISSIONS.AccessEmployee | PERMISSIONS.AllAccess,
   apiScheduleManagement: PERMISSIONS.AccessEmployee | PERMISSIONS.AllAccess,
   apiApproverTransfer: PERMISSIONS.EditEmployee | PERMISSIONS.AllAccess,
+  apiPayrollAdjustments: PERMISSIONS.AccessPayroll | PERMISSIONS.AllAccess,
+  apiPayrollReview: PERMISSIONS.AccessPayroll | PERMISSIONS.AllAccess,
   // Reads are open to any authenticated user (mirrors C# `[Authorize]` defaults).
   // Mutation handlers enforce `AdministrationRolesAndPermissions | AllAccess`
   // via `authorizeApiRequest("apiRolesPermissionsWrite")`.

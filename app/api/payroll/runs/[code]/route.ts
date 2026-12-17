@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { otherAmounts, type SlipLine } from "@/lib/services/payroll/slipTotals";
 import { prisma } from "@/lib/db/prisma";
 import { authorizeApiRequest } from "@/lib/auth/authorization";
 import { RUN_POSTED } from "@/lib/services/payroll/post";
@@ -42,11 +43,10 @@ export async function GET(
     // that is not the basic, the statutory trio, tax or a loan. The CD10xx/
     // CD11xx/CD12xx/CD13xx audit snapshots are excluded: they hold bracket
     // values, not money (cd_slip = '0').
-    const CORE_CODES = new Set(["CD1", "CD7", "CD8", "CD9", "CD10", "CD11", "CD12", "CD13"]);
     const amounts = details.length
       ? await prisma.pay_amounts.findMany({
           where: { pya_code: { in: details.map((d) => d.pyd_pk) } },
-          select: { pya_code: true, pya_def: true, pya_cd: true, pya_amt: true },
+          select: { pya_code: true, pya_def: true, pya_cd: true, pya_amt: true, pya_adj: true },
         })
       : [];
     const slipCodes = [...new Set(amounts.map((a) => a.pya_def))];
@@ -58,14 +58,12 @@ export async function GET(
       : [];
     const onSlip = new Map(comded.map((c) => [c.cd_code, c.cd_slip === "1"]));
 
-    const otherBy = new Map<string, { earnings: number; deductions: number }>();
+    const linesBy = new Map<string, SlipLine[]>();
     for (const a of amounts) {
-      if (CORE_CODES.has(a.pya_def)) continue;
       if (onSlip.get(a.pya_def) !== true) continue;
-      const acc = otherBy.get(a.pya_code) ?? { earnings: 0, deductions: 0 };
-      if (a.pya_cd === "D") acc.deductions += a.pya_amt ?? 0;
-      else acc.earnings += a.pya_amt ?? 0;
-      otherBy.set(a.pya_code, acc);
+      const list = linesBy.get(a.pya_code) ?? [];
+      list.push({ code: a.pya_def, type: a.pya_cd, amount: a.pya_amt, isAdjustment: a.pya_adj === 1 });
+      linesBy.set(a.pya_code, list);
     }
 
     const [employees, locations] = await Promise.all([
@@ -84,18 +82,18 @@ export async function GET(
     );
 
     const slips = details.map((d) => {
-      const other = otherBy.get(d.pyd_pk) ?? { earnings: 0, deductions: 0 };
       const salary = d.pyd_salary ?? 0;
       const premiums = d.pyd_comp ?? 0;
+      const other = otherAmounts(linesBy.get(d.pyd_pk) ?? [], premiums);
       const timeDeductions = d.pyd_deduct ?? 0;
       const statutory = (d.pyd_sss ?? 0) + (d.pyd_phic ?? 0) + (d.pyd_hdmf ?? 0);
 
       // Legacy `ub_netearnings`: pay actually earned, before deductions.
       const netEarnings = salary + premiums - timeDeductions;
-      const gross = salary + premiums + other.earnings + (d.pyd_tadjc ?? 0);
+      const gross = salary + premiums + other.earnings;
       const deductions =
         timeDeductions + statutory + (d.pyd_tax ?? 0) + (d.pyd_tloan ?? 0) +
-        other.deductions + (d.pyd_tadjd ?? 0);
+        other.deductions;
 
       return {
         pk: d.pyd_pk,
@@ -139,6 +137,7 @@ export async function GET(
         period: header.pyh_per,
         tax: header.pyh_tax !== "0",
         loans: header.pyh_loan !== "0",
+        benefits: header.pyh_benefit === "1",
         sss: contributionModeFromFlag(header.pyh_sss),
         philhealth: contributionModeFromFlag(header.pyh_phl),
         pagibig: contributionModeFromFlag(header.pyh_pag),

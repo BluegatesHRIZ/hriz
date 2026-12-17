@@ -37,6 +37,9 @@ const API_ROUTE_MATCHERS: Array<{ test: RegExp; key: string }> = [
   { test: /^\/api\/schedule-adjust(\/|$)/, key: "apiScheduleChange" },
   { test: /^\/api\/loan(\/|$)/, key: "apiLoan" },
   { test: /^\/api\/schedules(\/|$)/, key: "apiScheduleManagement" },
+  // Before the general payroll matcher: the first match wins.
+  { test: /^\/api\/payroll\/runs\/[^/]+\/adjustments(\/|$)/, key: "apiPayrollAdjustments" },
+  { test: /^\/api\/payroll\/runs\/[^/]+\/review(\/|$)/, key: "apiPayrollReview" },
   // Reads are gated by `apiPayrollRun`; compute/post/unpost additionally
   // require `apiPayrollRunWrite`, checked in those handlers.
   { test: /^\/api\/payroll\/runs(\/|$)/, key: "apiPayrollRun" },
