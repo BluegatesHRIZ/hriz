@@ -47,6 +47,7 @@ const API_ROUTE_MATCHERS: Array<{ test: RegExp; key: string }> = [
   { test: /^\/api\/admin\/holidays(\/|$)/, key: "apiAdminHolidays" },
   { test: /^\/api\/admin\/masterfile(\/|$)/, key: "apiAdminMasterfile" },
   { test: /^\/api\/admin\/devices(\/|$)/, key: "apiAdminDevices" },
+  { test: /^\/api\/admin\/approver-transfer(\/|$)/, key: "apiApproverTransfer" },
   { test: /^\/api\/admin\/bulk-upload(\/|$)/, key: "apiAdminBulkUpload" },
   { test: /^\/api\/settings(\/|$)/, key: "apiAdminSettings" },
   { test: /^\/api\/reports\/attendance(\/|$)/, key: "apiAttendanceReport" },

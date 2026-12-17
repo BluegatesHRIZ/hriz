@@ -13,6 +13,8 @@ import {
 } from "@/lib/hooks/useEmployeeDetail"
 import { useGenerateQrToken } from "@/lib/hooks/useAuth"
 import { useConfirm } from "@/components/ui/confirm-dialog"
+import { useCanAccessRoute } from "@/lib/hooks/useAuthorization"
+import { TransferApproverDialog } from "@/components/employee/TransferApproverDialog"
 import { CardWithHeader } from "@/components/cards/CardWithHeader"
 import { Users, QrCode } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -34,7 +36,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import Link from "next/link"
-import { Plus, Search } from "lucide-react"
+import { ArrowRightLeft, Plus, Search } from "lucide-react"
 import { Pagination } from "@/components/ui/Pagination"
 import { EMPLOYEE_LIST_URL_KEY } from "@/lib/utils/employeeListUrl"
 import {
@@ -109,6 +111,8 @@ function EmployeesPageContent() {
   const manageStatusMutation = useManageEmployeeStatus()
   const generateQrMutation = useGenerateQrToken()
   const confirm = useConfirm()
+  const canTransferApprover = useCanAccessRoute("apiApproverTransfer")
+  const [transferOpen, setTransferOpen] = useState(false)
   const [qrDialogOpen, setQrDialogOpen] = useState(false)
   const [selectedEmpId, setSelectedEmpId] = useState<string | null>(null)
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string | null>(null)
@@ -199,12 +203,20 @@ function EmployeesPageContent() {
     <div className="w-full px-4 md:px-6 lg:px-8 pt-5 pb-8">
       <div className="mb-5 flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-foreground">Employee Management</h1>
-        <Button asChild>
-          <Link href="/employees/new">
-            <Plus className="mr-2 h-4 w-4" />
-            Add Employee
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          {canTransferApprover && (
+            <Button variant="outline" onClick={() => setTransferOpen(true)}>
+              <ArrowRightLeft className="mr-2 h-4 w-4" />
+              Transfer approver
+            </Button>
+          )}
+          <Button asChild>
+            <Link href="/employees/new">
+              <Plus className="mr-2 h-4 w-4" />
+              Add Employee
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <CardWithHeader
@@ -369,6 +381,8 @@ function EmployeesPageContent() {
           )}
         </div>
       </CardWithHeader>
+
+      <TransferApproverDialog open={transferOpen} onOpenChange={setTransferOpen} />
 
       {/* QR Code Dialog */}
       <Dialog open={qrDialogOpen} onOpenChange={setQrDialogOpen}>

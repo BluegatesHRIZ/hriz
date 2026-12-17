@@ -92,6 +92,7 @@ const ROUTE_TO_PERMISSION_NAMES: Record<string, PermissionName[]> = {
   apiLoanRelease: ["LoanRelease", "AllAccess"],
   scheduleManagement: ["AccessEmployee", "AllAccess"],
   apiScheduleManagement: ["AccessEmployee", "AllAccess"],
+  apiApproverTransfer: ["EditEmployee", "AllAccess"],
 };
 
 async function fetchPermissionValues() {
