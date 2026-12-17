@@ -1,4 +1,12 @@
+import { endExpiredSession } from "@/lib/auth/session";
+
 const API_BASE = "/api";
+
+/**
+ * Refusals here don't mean the token expired: signing out may outlive the
+ * session, and validate-session also refuses when the person signed in elsewhere.
+ */
+const KEEPS_SESSION = ["/auth/logout", "/auth/validate-session"];
 
 export class ApiError extends Error {
   constructor(
@@ -66,6 +74,10 @@ export async function apiFetch<T = unknown>(
   });
 
   if (!response.ok) {
+    if (response.status === 401 && !KEEPS_SESSION.includes(path)) {
+      const sent = new Headers(headers).get("Authorization");
+      endExpiredSession(sent?.replace(/^Bearer /, ""));
+    }
     let message = response.statusText || "Request failed";
     let code: string | undefined;
     const contentType = response.headers.get("Content-Type");

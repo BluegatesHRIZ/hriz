@@ -1,5 +1,6 @@
 "use client"
 
+import { endExpiredSession } from "@/lib/auth/session";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { apiFetch, ApiError } from "@/lib/api/client"
 import { describeUploadProblem } from "@/lib/storage/limits"
@@ -49,6 +50,7 @@ export function useUploadFile() {
       })
 
       if (!response.ok) {
+        if (response.status === 401) endExpiredSession(token)
         const error = await response.json()
         throw new ApiError(error.message || "Upload failed", response.status)
       }

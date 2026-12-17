@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useSyncExternalStore } from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -11,6 +11,7 @@ import { useLogin, useLoginWithQr } from "@/lib/hooks/useAuth"
 import { getDeviceKeyId, useDeviceGate } from "@/lib/hooks/useDevice"
 import { useSettings } from "@/lib/hooks/useSettings"
 import { ApiError } from "@/lib/api/client"
+import { cameFromExpiredSession } from "@/lib/auth/session"
 import type { DeviceRegisterCredentials } from "@/lib/types/devices"
 import {
   DeviceRegistrationPanel,
@@ -41,7 +42,11 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>
 
+const noSubscription = () => () => {}
+
 export default function LoginPage() {
+  // Read from the address after hydration; the server does not know it.
+  const sessionExpired = useSyncExternalStore(noSubscription, cameFromExpiredSession, () => false)
   const router = useRouter()
   const loginMutation = useLogin()
   const loginQrMutation = useLoginWithQr()
@@ -299,7 +304,15 @@ export default function LoginPage() {
         </div>
 
         {/* Form, vertically centered */}
-        <div className="flex flex-1 items-center justify-center py-10">
+        <div className="flex flex-1 flex-col items-center justify-center py-10">
+          {sessionExpired && (
+            <p
+              role="status"
+              className="mb-6 w-full max-w-[380px] rounded-md border bg-muted/40 px-3 py-2.5 text-center text-sm"
+            >
+              Your session expired. Please sign in again.
+            </p>
+          )}
           {gate.isLoading && !deviceStep ? (
             <p className="text-sm text-muted-foreground">Checking this device…</p>
           ) : activeDeviceStep ? (

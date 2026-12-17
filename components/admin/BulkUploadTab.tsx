@@ -1,5 +1,6 @@
 "use client";
 
+import { endExpiredSession } from "@/lib/auth/session";
 import { useRef, useState } from "react";
 import { Upload, Download, CheckCircle, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -91,6 +92,7 @@ export function BulkUploadTab({ type, title, description }: Props) {
       });
 
       if (!res.ok) {
+        if (res.status === 401) endExpiredSession(token);
         const err = await res.json().catch(() => ({ message: "Upload failed." }));
         toast({ title: err.message ?? "Upload failed.", variant: "destructive" });
         return;
@@ -121,7 +123,11 @@ export function BulkUploadTab({ type, title, description }: Props) {
       const res = await fetch(`/api/admin/bulk-upload/template?type=${type}`, {
         headers: { Authorization: `Bearer ${token ?? ""}` },
       });
-      if (!res.ok) { toast({ title: "Template download failed.", variant: "destructive" }); return; }
+      if (!res.ok) {
+        if (res.status === 401) endExpiredSession(token);
+        toast({ title: "Template download failed.", variant: "destructive" });
+        return;
+      }
 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);

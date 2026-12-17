@@ -10,6 +10,9 @@ import React, {
 import { useValidateSession, useLogout } from "@/lib/hooks/useAuth";
 import { JWTPayload } from "@/lib/types/auth";
 import { jwtDecode } from "jwt-decode";
+import { usePathname } from "next/navigation";
+import { apiFetch } from "@/lib/api/client";
+import { goToLogin, isPublicPath } from "@/lib/auth/session";
 
 interface AuthContextType {
   user: JWTPayload | null;
@@ -40,6 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { token: null, user: null };
   };
 
+  const pathname = usePathname();
   const initialAuth = initializeAuth();
   const [token, setToken] = useState<string | null>(initialAuth.token);
 
@@ -105,10 +109,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { data: sessionData, isLoading: isValidating } = useValidateSession();
   const logoutMutation = useLogout();
 
-  const logout = () => {
-    logoutMutation.mutate();
-    setToken(null);
-  };
+  const logout = () => logoutMutation.mutate();
+
+  // Signed out in another tab, or opened without a token: pages need one to load.
+  useEffect(() => {
+    if (!token && !isPublicPath(pathname)) goToLogin();
+  }, [token, pathname]);
+
+  // Nobody has to click something to find out the session is over. This
+  // computer's clock may be wrong, so it only decides when to ask: the server
+  // refuses an expired token, and apiFetch then opens the sign-in page.
+  const expiresAt = derivedUser?.exp ? derivedUser.exp * 1000 : null;
+  useEffect(() => {
+    if (!token || !expiresAt) return;
+    const ask = () => {
+      apiFetch("/auth/permissions-map", {
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    };
+    const timer = setTimeout(ask, Math.max(0, expiresAt - Date.now()) + 1000);
+    // Timers stop while a computer sleeps.
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && Date.now() > expiresAt) ask();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [token, expiresAt]);
 
   // For initial load, if we have a token and user, consider authenticated
   // Session validation will happen in the background
