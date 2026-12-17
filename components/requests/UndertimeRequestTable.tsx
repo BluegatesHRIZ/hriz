@@ -30,20 +30,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDate } from "@/lib/utils/format";
 
 interface UndertimeRequestTableProps {
   undertimes: UndertimeRequestDTO[];
   isLoading: boolean;
   status: "pending" | "approved" | "rejected";
-}
-
-function formatDate(date: Date | string | null | undefined): string {
-  if (!date) return "-";
-  try {
-    return format(new Date(date), "MMM dd, yyyy");
-  } catch {
-    return "-";
-  }
 }
 
 function formatTime(date: Date | string | null | undefined): string {

@@ -40,6 +40,7 @@ import {
   type PayrollRunSettings,
   type PayrollSlip,
 } from "@/lib/hooks/usePayrollRuns";
+import { formatDate } from "@/lib/utils/format";
 
 /**
  * The generated payroll register, ported from the legacy Blazor page
@@ -159,14 +160,6 @@ function Amount({ value }: { value: number }) {
   );
 }
 
-const fmtDay = (d: string | null | undefined) => {
-  if (!d) return "";
-  const t = new Date(d.length === 10 ? `${d}T00:00:00` : d);
-  return Number.isNaN(t.getTime())
-    ? d
-    : t.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-};
-
 export function PayrollRegister({ code }: { code: string }) {
   const { toast } = useToast();
   const askConfirm = useConfirm();
@@ -201,7 +194,7 @@ export function PayrollRegister({ code }: { code: string }) {
     });
 
   const handleGenerate = async () => {
-    const range = run?.from && run?.to ? ` for ${fmtDay(run.from)} to ${fmtDay(run.to)}` : "";
+    const range = run?.from && run?.to ? ` for ${formatDate(run.from)} to ${formatDate(run.to)}` : "";
     const ok = await askConfirm({
       title: `Recompute run ${code}?`,
       description: `All ${slips.length} payslip${slips.length === 1 ? "" : "s"}${range} are computed again, so any change to salaries or adjustments shows up.`,
@@ -266,7 +259,7 @@ export function PayrollRegister({ code }: { code: string }) {
           <p className="mt-1 text-sm text-muted-foreground">
             <span className="font-mono text-xs">{code}</span>
             {run?.description ? ` · ${run.description}` : ""}
-            {run?.from && run?.to ? ` · ${run.from} → ${run.to}` : ""}
+            {run?.from && run?.to ? ` · ${formatDate(run.from)} to ${formatDate(run.to)}` : ""}
           </p>
         </div>
 

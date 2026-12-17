@@ -22,6 +22,7 @@ import {
 import { useToast } from "@/lib/hooks/use-toast";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import type { BioGrid } from "@/lib/types/attendance";
+import { formatDate } from "@/lib/utils/format";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -238,13 +239,7 @@ export function Biolog() {
                         currentPage * ITEMS_PER_PAGE
                       )
                       .map((bio) => {
-                        const dateStr = bio.bio_date
-                          ? new Date(bio.bio_date).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            })
-                          : "N/A";
+                        const dateStr = formatDate(bio.bio_date, "N/A");
                         const isPrevCutoff = bio.current_cutoff === 0;
                         const msg = bio.msg ?? "";
                         const canSelect =
@@ -356,13 +351,7 @@ export function Biolog() {
                         teamPage * ITEMS_PER_PAGE
                       )
                       .map((bio) => {
-                        const dateStr = bio.bio_date
-                          ? new Date(bio.bio_date).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            })
-                          : "N/A";
+                        const dateStr = formatDate(bio.bio_date, "N/A");
                         return (
                           <div
                             key={bio.bio_id}

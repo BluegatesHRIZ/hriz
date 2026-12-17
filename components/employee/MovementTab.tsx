@@ -11,6 +11,8 @@ import { Plus } from "lucide-react";
 import { useToast } from "@/lib/hooks/use-toast";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useMovements, useAddMovement, type EmpMovement } from "@/lib/hooks/useEmployeeDetail";
+import { formatDate } from "@/lib/utils/format";
+import { DateField, dateToValue } from "@/components/ui/date-field";
 
 interface Props {
   empId: string;
@@ -20,11 +22,6 @@ interface Props {
 
 const MOVEMENT_TYPES = ["Promotion", "Transfer", "Demotion", "Regularization", "Resignation", "Termination", "Rehired"];
 const EMP_STATUSES = ["Regular", "Probationary", "Contractual", "Part-time", "Resigned", "Terminated"];
-
-function fmtDate(d: Date | null): string {
-  if (!d) return "—";
-  return new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
-}
 
 export function MovementTab({ empId, employeeName }: Props) {
   const who = employeeName || "this employee";
@@ -44,7 +41,7 @@ export function MovementTab({ empId, employeeName }: Props) {
     const route = [form.emp_mvposfrm && `from ${form.emp_mvposfrm}`, form.emp_mvposto && `to ${form.emp_mvposto}`].filter(Boolean).join(" ");
     const ok = await confirm({
       title: `Record this ${kind}?`,
-      description: `Logs a ${kind} for ${who}${form.emp_mvdate ? ` dated ${fmtDate(form.emp_mvdate)}` : ""}${route ? `, ${route}` : ""}. It is added to their movement history.`,
+      description: `Logs a ${kind} for ${who}${form.emp_mvdate ? ` dated ${formatDate(form.emp_mvdate, "—")}` : ""}${route ? `, ${route}` : ""}. It is added to their movement history.`,
       confirmText: "Record movement",
     });
     if (!ok) return;
@@ -83,7 +80,7 @@ export function MovementTab({ empId, employeeName }: Props) {
               <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">No movement records found.</TableCell></TableRow>
             ) : records.map((r) => (
               <TableRow key={r.emp_mvid}>
-                <TableCell className="whitespace-nowrap">{fmtDate(r.emp_mvdate)}</TableCell>
+                <TableCell className="whitespace-nowrap">{formatDate(r.emp_mvdate, "—")}</TableCell>
                 <TableCell>{r.emp_mvtype ?? "—"}</TableCell>
                 <TableCell>{r.emp_mvposfrm ?? "—"}</TableCell>
                 <TableCell>{r.emp_mvposto ?? "—"}</TableCell>
@@ -101,7 +98,7 @@ export function MovementTab({ empId, employeeName }: Props) {
           <div className="grid grid-cols-2 gap-3 py-2">
             <div className="space-y-1">
               <Label>Date</Label>
-              <Input type="date" onChange={(e) => setForm({ ...form, emp_mvdate: e.target.value ? new Date(e.target.value) : null })} />
+              <DateField clearable value={dateToValue(form.emp_mvdate)} onChange={(v) => setForm({ ...form, emp_mvdate: v ? new Date(v) : null })} />
             </div>
             <div className="space-y-1">
               <Label>Movement Type</Label>

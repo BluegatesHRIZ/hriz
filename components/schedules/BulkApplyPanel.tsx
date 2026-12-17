@@ -58,7 +58,8 @@ import {
   weekFromDates,
   type DatedDayValue,
 } from "./scheduleDates";
-import { formatLongDate, listDates } from "@/lib/utils/scheduleDates";
+import { listDates } from "@/lib/utils/scheduleDates";
+import { formatDate } from "@/lib/utils/format";
 
 const NONE = "__none__";
 
@@ -178,7 +179,7 @@ export function BulkApplyPanel() {
   const templateWeek = useMemo(() => weekFromDates(days), [days]);
   const rangeLabel = rangeInvalid
     ? ""
-    : `${formatLongDate(range.from)} to ${formatLongDate(range.to)}`;
+    : `${formatDate(range.from)} to ${formatDate(range.to)}`;
 
   const handleApply = async () => {
     try {

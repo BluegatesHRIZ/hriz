@@ -26,11 +26,7 @@ import {
 import { useToast } from "@/lib/hooks/use-toast";
 import { HolidayDTO, useAdminHolidays, useDeleteHoliday } from "@/lib/hooks/useAdminHolidays";
 import { HolidayFormDialog } from "@/components/admin/HolidayFormDialog";
-
-function formatDate(val: string | null | undefined) {
-  if (!val) return "—";
-  return new Date(val).toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" });
-}
+import { formatDate } from "@/lib/utils/format";
 
 export function HolidayManagementTable() {
   const { data: holidays = [], isLoading } = useAdminHolidays();
@@ -90,7 +86,7 @@ export function HolidayManagementTable() {
             ) : (
               holidays.map((h) => (
                 <TableRow key={h.hol_id}>
-                  <TableCell>{formatDate(h.hol_date)}</TableCell>
+                  <TableCell>{formatDate(h.hol_date, "—")}</TableCell>
                   <TableCell className="font-medium">{h.hol_name}</TableCell>
                   <TableCell>{h.hol_type}</TableCell>
                   <TableCell>{h.hol_location ?? <span className="text-muted-foreground">All</span>}</TableCell>

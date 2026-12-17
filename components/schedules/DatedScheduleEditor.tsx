@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/popover";
 import { SHIFTS, applyDayUpdate, formatDayName } from "./scheduleDays";
 import type { DatedDayValue } from "./scheduleDates";
-import { formatShortDate } from "@/lib/utils/scheduleDates";
+import { formatWeekdayDate } from "@/lib/utils/format";
 
 interface DatedScheduleEditorProps {
   days: DatedDayValue[];
@@ -137,7 +137,7 @@ export function DatedScheduleEditor({
               const dateCell = (
                 <td className="border p-2 font-medium whitespace-nowrap">
                   <span className={weekend ? "text-muted-foreground" : ""}>
-                    {formatShortDate(sched.date)}
+                    {formatWeekdayDate(sched.date)}
                   </span>
                 </td>
               );
@@ -281,7 +281,7 @@ export function DatedScheduleEditor({
                       </PopoverTrigger>
                       <PopoverContent className="w-56 p-2">
                         <p className="px-2 pb-1 text-xs font-medium text-muted-foreground">
-                          Copy {formatShortDate(sched.date)} to
+                          Copy {formatWeekdayDate(sched.date)} to
                         </p>
                         {(
                           [

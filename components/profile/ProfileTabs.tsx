@@ -12,16 +12,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import type { EmployeeDetail } from "@/lib/hooks/useEmployeeDetail";
+import { formatDate } from "@/lib/utils/format";
 
 interface Props {
   data: EmployeeDetail;
-}
-
-function fmt(val: Date | string | null | undefined): string {
-  if (!val) return "—";
-  const d = typeof val === "string" ? new Date(val) : val;
-  if (isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
 }
 
 function num(val: number | null | undefined, decimals = 2): string {
@@ -70,7 +64,7 @@ export function ProfileTabs({ data }: Props) {
               <Row label="Role" value={Account.EmpRole ?? undefined} />
               <Row label="Email" value={Personal?.EmpEmail ?? undefined} />
               <Row label="Address" value={Personal?.EmpAddress ?? undefined} />
-              <Row label="Birthday" value={fmt(Personal?.EmpBirthday)} />
+              <Row label="Birthday" value={formatDate(Personal?.EmpBirthday, "—")} />
               <Row label="Gender" value={Personal?.EmpGender ?? undefined} />
               <Row label="Civil Status" value={Personal?.EmpCivil ?? undefined} />
               <Row label="Contact 1" value={Personal?.EmpContact1 ?? undefined} />
@@ -90,9 +84,9 @@ export function ProfileTabs({ data }: Props) {
           <CardContent className="pt-6">
             <dl>
               <Row label="Employee Type" value={EmpWrk?.emp_type != null ? (EMP_TYPE[EmpWrk.emp_type] ?? String(EmpWrk.emp_type)) : undefined} />
-              <Row label="Date Hired" value={fmt(EmpWrk?.emp_datehired)} />
-              <Row label="Expected Regularization" value={fmt(EmpWrk?.emp_dateexp)} />
-              <Row label="Date of Regularization" value={fmt(EmpWrk?.emp_datereg)} />
+              <Row label="Date Hired" value={formatDate(EmpWrk?.emp_datehired, "—")} />
+              <Row label="Expected Regularization" value={formatDate(EmpWrk?.emp_dateexp, "—")} />
+              <Row label="Date of Regularization" value={formatDate(EmpWrk?.emp_datereg, "—")} />
               <Row label="Supervisor" value={EmpWrk?.emp_supervisor ?? undefined} />
               <Row label="SSS" value={EmpWrk?.emp_sss ?? undefined} />
               <Row label="PhilHealth" value={EmpWrk?.emp_philhealth ?? undefined} />
@@ -179,8 +173,8 @@ export function ProfileTabs({ data }: Props) {
                       <TableCell className="text-right">{num(s.SalAmount)}</TableCell>
                       <TableCell className="text-right">—</TableCell>
                       <TableCell className="text-right">—</TableCell>
-                      <TableCell>{fmt(s.SalDateFrom)}</TableCell>
-                      <TableCell>{fmt(s.SalDateTo)}</TableCell>
+                      <TableCell>{formatDate(s.SalDateFrom, "—")}</TableCell>
+                      <TableCell>{formatDate(s.SalDateTo, "—")}</TableCell>
                     </TableRow>
                   ))
                 )}
@@ -214,7 +208,7 @@ export function ProfileTabs({ data }: Props) {
                   EmpAdvance.map((a) => (
                     <TableRow key={a.AdvId}>
                       <TableCell>{a.AdvType ?? "—"}</TableCell>
-                      <TableCell>{fmt(a.AdvDate)}</TableCell>
+                      <TableCell>{formatDate(a.AdvDate, "—")}</TableCell>
                       <TableCell className="text-right">{num(a.AdvAmount)}</TableCell>
                       <TableCell>{a.AdvRemarks ?? "—"}</TableCell>
                     </TableRow>

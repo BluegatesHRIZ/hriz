@@ -1,6 +1,6 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 
 interface DateRangeFilterProps {
@@ -25,22 +25,20 @@ export function DateRangeFilter({
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div className="space-y-1.5">
         <Label htmlFor="report-from">Date from</Label>
-        <Input
+        <DateField
           id="report-from"
-          type="date"
           value={from}
           disabled={disabled}
-          onChange={(e) => onFromChange(e.target.value)}
+          onChange={onFromChange}
         />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="report-to">Date to</Label>
-        <Input
+        <DateField
           id="report-to"
-          type="date"
           value={to}
           disabled={disabled}
-          onChange={(e) => onToChange(e.target.value)}
+          onChange={onToChange}
         />
       </div>
     </div>

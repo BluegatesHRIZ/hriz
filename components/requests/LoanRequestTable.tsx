@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { LoanDTO, useCancelLoan, useLoanById } from "@/lib/hooks/useRequestManagement";
 import { useToast } from "@/lib/hooks/use-toast";
@@ -26,20 +25,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDate } from "@/lib/utils/format";
 
 interface LoanRequestTableProps {
   loans: LoanDTO[];
   isLoading: boolean;
   status: "pending" | "approved" | "rejected";
-}
-
-function formatDate(date: Date | string | null | undefined): string {
-  if (!date) return "-";
-  try {
-    return format(new Date(date), "MMM dd, yyyy");
-  } catch {
-    return "-";
-  }
 }
 
 export function LoanRequestTable({ loans, isLoading, status }: LoanRequestTableProps) {

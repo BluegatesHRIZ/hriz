@@ -48,6 +48,7 @@ import {
 } from "@/components/ui/table";
 import { FileUpload } from "@/components/upload/FileUpload";
 import { beforeAfterLead } from "@/lib/utils/requestLimit";
+import { formatDate } from "@/lib/utils/format";
 
 const leaveRequestSchema = z.object({
   LeaStype: z.string().min(1, "Leave type is required"),
@@ -339,8 +340,8 @@ export function LeaveRequestForm({
 
     const leaveTypeName =
       leaveTypes?.find((lt) => lt.lev_id === data.LeaStype)?.lev_desc || "leave";
-    const leaveFrom = format(data.LeaSfrom, "MMM d, yyyy");
-    const leaveTo = format(data.LeaSto, "MMM d, yyyy");
+    const leaveFrom = formatDate(data.LeaSfrom);
+    const leaveTo = formatDate(data.LeaSto);
     const leaveRange = leaveFrom === leaveTo ? leaveFrom : `${leaveFrom} to ${leaveTo}`;
     const dayWord = countLeave === 1 ? "day" : "days";
     const ok = await confirm(
@@ -490,7 +491,7 @@ export function LeaveRequestForm({
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
                     {dateFrom ? (
-                      format(dateFrom, "PPP")
+                      formatDate(dateFrom)
                     ) : (
                       <span>Pick a date</span>
                     )}
@@ -528,7 +529,7 @@ export function LeaveRequestForm({
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {dateTo ? format(dateTo, "PPP") : <span>Pick a date</span>}
+                    {dateTo ? formatDate(dateTo) : <span>Pick a date</span>}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
@@ -635,7 +636,7 @@ export function LeaveRequestForm({
                         <TableRow key={index}>
                           <TableCell>
                             {detail.LeaDdate
-                              ? format(new Date(detail.LeaDdate), "MMM dd, yyyy")
+                              ? formatDate(detail.LeaDdate)
                               : "-"}
                           </TableCell>
                           <TableCell>

@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { Download, Send } from "lucide-react";
 import { useToast } from "@/lib/hooks/use-toast";
+import { formatDate } from "@/lib/utils/format";
 
 function firstOfMonth(): string {
   const now = new Date();
@@ -124,7 +125,7 @@ export function CoaReportTable() {
                   <TableCell>{row.name}</TableCell>
                   <TableCell>{row.coa_did}</TableCell>
                   <TableCell>{row.coa_dtype}</TableCell>
-                  <TableCell>{row.coa_ddate}</TableCell>
+                  <TableCell>{formatDate(row.coa_ddate, "")}</TableCell>
                   <TableCell>{row.coa_dtime}</TableCell>
                   <TableCell>{row.coa_stypedetail}</TableCell>
                   <TableCell>{row.coa_sreason}</TableCell>

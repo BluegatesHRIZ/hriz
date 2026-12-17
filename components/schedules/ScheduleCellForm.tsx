@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { SHIFTS, applyDayUpdate, type ScheduleDayValue } from "./scheduleDays";
-import { formatShortDate } from "@/lib/utils/scheduleDates";
+import { formatWeekdayDate } from "@/lib/utils/format";
 
 /** Where the values shown in the form come from. */
 export type CellStatus = "unsaved" | "set" | "weekly" | "none";
@@ -50,7 +50,7 @@ export function ScheduleCellForm({
   return (
     <div className="space-y-3">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-sm font-semibold">{formatShortDate(date)}</span>
+        <span className="text-sm font-semibold">{formatWeekdayDate(date)}</span>
         <span className="text-xs text-muted-foreground">
           {STATUS_LABEL[status]}
         </span>

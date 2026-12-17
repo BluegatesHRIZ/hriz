@@ -12,16 +12,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useUserPayslips, computeNetPay } from "@/lib/hooks/usePayslip";
 import { Pagination } from "@/components/ui/Pagination";
 import { useState } from "react";
+import { formatDate } from "@/lib/utils/format";
 
 function num(val: number): string {
   return val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-function fmtDate(iso: string | null): string {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
 }
 
 export function PayslipTable() {
@@ -72,7 +66,7 @@ export function PayslipTable() {
                 return (
                   <TableRow key={p.pyd_pk}>
                     <TableCell className="whitespace-nowrap">{p.pyh_desc ?? "—"}</TableCell>
-                    <TableCell className="whitespace-nowrap">{fmtDate(p.pyh_posteddate)}</TableCell>
+                    <TableCell className="whitespace-nowrap">{formatDate(p.pyh_posteddate, "—")}</TableCell>
                     <TableCell className="text-right">{num(p.pyd_salary)}</TableCell>
                     <TableCell className="text-right">{num(p.pyd_comp)}</TableCell>
                     <TableCell className="text-right">{num(p.pyd_deduct)}</TableCell>

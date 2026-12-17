@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { format } from "date-fns";
 import {
   Ban,
   Check,
@@ -45,6 +44,7 @@ import type { DeviceLimitUsage, DeviceListFilter } from "@/lib/types/devices";
 import { cn } from "@/lib/utils";
 import { describeUserAgent } from "@/lib/utils/user-agent";
 import { DeviceFormDialog } from "./DeviceFormDialog";
+import { formatDateTime } from "@/lib/utils/format";
 
 const TYPE_LABEL: Record<number, string> = { 0: "Standard", 1: "Biometric" };
 
@@ -342,7 +342,7 @@ export function DeviceManagementTable() {
                       </TableCell>
                       <TableCell>
                         <div className="whitespace-nowrap">
-                          {format(new Date(d.ter_logdate), "MMM d, yyyy h:mm a")}
+                          {formatDateTime(d.ter_logdate)}
                         </div>
                         {requestedBits.length > 0 && (
                           <div className="text-xs text-muted-foreground" title={d.ter_agent ?? undefined}>

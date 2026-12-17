@@ -30,19 +30,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Edit, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
+import { formatDate } from "@/lib/utils/format";
 
 interface OvertimeRequestTableProps {
   overtimes: OvertimeRequestDTO[];
   isLoading: boolean;
   status: "pending" | "approved" | "rejected";
   userId: string;
-}
-
-function formatDate(value?: Date | string | null): string {
-  if (!value) return "";
-  const d = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(d.getTime())) return "";
-  return format(d, "MM/dd/yyyy");
 }
 
 function formatType(type?: number | string): string {

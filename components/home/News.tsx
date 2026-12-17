@@ -5,6 +5,7 @@ import useEmblaCarousel from "embla-carousel-react"
 import { ChevronLeft, ChevronRight, Calendar } from "lucide-react"
 import { useNews } from "@/lib/hooks/useNews"
 import { CardWithHeader } from "@/components/cards/CardWithHeader"
+import { formatDate } from "@/lib/utils/format"
 
 const TYPE_GRADIENT: Record<string, string> = {
   anniversary: "from-pink-600 to-rose-500",
@@ -44,9 +45,7 @@ export function News() {
     return () => clearInterval(id)
   }, [emblaApi, announcements])
 
-  const currentDate = new Date().toLocaleDateString("en-US", {
-    weekday: "long", month: "long", day: "numeric", year: "numeric",
-  })
+  const currentDate = formatDate(new Date())
 
   return (
     <CardWithHeader

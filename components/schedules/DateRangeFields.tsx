@@ -1,6 +1,5 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +8,7 @@ import {
   rangeLength,
   startOfWeek,
 } from "@/lib/utils/scheduleDates";
+import { DateField } from "@/components/ui/date-field";
 
 export interface DateRange {
   from: string;
@@ -55,25 +55,23 @@ export function DateRangeFields({ value, onChange }: DateRangeFieldsProps) {
           <Label htmlFor="sched-from" className="text-xs">
             From
           </Label>
-          <Input
+          <DateField
             id="sched-from"
-            type="date"
             value={value.from}
-            onChange={(e) => onChange({ ...value, from: e.target.value })}
-            className="w-40"
+            onChange={(v) => onChange({ ...value, from: v })}
+            className="w-44"
           />
         </div>
         <div className="space-y-1">
           <Label htmlFor="sched-to" className="text-xs">
             To
           </Label>
-          <Input
+          <DateField
             id="sched-to"
-            type="date"
             value={value.to}
             min={value.from || undefined}
-            onChange={(e) => onChange({ ...value, to: e.target.value })}
-            className="w-40"
+            onChange={(v) => onChange({ ...value, to: v })}
+            className="w-44"
           />
         </div>
         <Button variant="outline" size="sm" onClick={() => onChange(weekRange(0))}>

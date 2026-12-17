@@ -27,6 +27,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { useToast } from "@/lib/hooks/use-toast"
+import { formatDate } from "@/lib/utils/format"
 
 interface AttendanceChangeRequestTableProps {
   coas: CoaGrid[]
@@ -78,15 +79,6 @@ export function AttendanceChangeRequestTable({
     } else {
       setSelectedCoaId(coaId)
       setDetailDialogOpen(true)
-    }
-  }
-
-  const formatDate = (date: Date | string | null | undefined) => {
-    if (!date) return "-"
-    try {
-      return format(new Date(date), "MMM dd, yyyy")
-    } catch {
-      return "-"
     }
   }
 
@@ -237,7 +229,7 @@ export function AttendanceChangeRequestTable({
                         <TableRow key={index}>
                           <TableCell>
                             {detail.CoaDdate
-                              ? format(new Date(detail.CoaDdate), "MMM dd, yyyy")
+                              ? formatDate(detail.CoaDdate)
                               : "N/A"}
                           </TableCell>
                           <TableCell>

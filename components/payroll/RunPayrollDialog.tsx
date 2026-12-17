@@ -32,6 +32,8 @@ import {
   type ContributionFlag,
   type CreateRunInput,
 } from "@/lib/hooks/usePayrollRuns";
+import { formatDate } from "@/lib/utils/format";
+import { DateField } from "@/components/ui/date-field";
 
 /**
  * The Run Payroll dialog, ported from the legacy Blazor page
@@ -191,7 +193,7 @@ function RunPayrollForm({
   // Legacy `ChangeDesc()`: the description tracks month/year and the date
   // range until the user types their own.
   const autoDescription = useMemo(
-    () => `${MONTHS[form.month - 1]} ${form.year} Payroll: ${form.from}-${form.to}`,
+    () => `${MONTHS[form.month - 1]} ${form.year} Payroll: ${formatDate(form.from)} to ${formatDate(form.to)}`,
     [form.month, form.year, form.from, form.to],
   );
   const description = descTouched ? form.description : autoDescription;
@@ -339,21 +341,19 @@ function RunPayrollForm({
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1.5">
                 <Label htmlFor="rp-from">Attendance from</Label>
-                <Input
+                <DateField
                   id="rp-from"
-                  type="date"
                   value={form.from}
-                  onChange={(e) => setForm((f) => ({ ...f, from: e.target.value }))}
+                  onChange={(v) => setForm((f) => ({ ...f, from: v }))}
                 />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="rp-to">Attendance to</Label>
-                <Input
+                <DateField
                   id="rp-to"
-                  type="date"
                   min={form.from}
                   value={form.to}
-                  onChange={(e) => setForm((f) => ({ ...f, to: e.target.value }))}
+                  onChange={(v) => setForm((f) => ({ ...f, to: v }))}
                 />
               </div>
             </div>

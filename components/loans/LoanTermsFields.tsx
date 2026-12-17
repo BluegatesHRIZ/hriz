@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -14,10 +13,11 @@ import { MoneyInput } from "@/components/ui/money-input";
 import type { LoanTerms } from "@/lib/types";
 import {
   estimatedEndDate,
-  formatInputDate,
   formatMoney,
   loanTotal,
 } from "@/lib/utils/loanTerms";
+import { DateField } from "@/components/ui/date-field";
+import { formatDate } from "@/lib/utils/format";
 
 export const DEFAULT_LOAN_TYPES = ["Company Loan", "Salary Advance"] as const;
 
@@ -102,11 +102,10 @@ export function LoanTermsFields({
           </Select>
         </Field>
         <Field id={`${idPrefix}-issued`} label="Date issued">
-          <Input
+          <DateField
             id={`${idPrefix}-issued`}
-            type="date"
             value={value.dateIssued}
-            onChange={(e) => set("dateIssued", e.target.value)}
+            onChange={(v) => set("dateIssued", v)}
             disabled={disabled}
           />
         </Field>
@@ -139,11 +138,10 @@ export function LoanTermsFields({
           />
         </Field>
         <Field id={`${idPrefix}-start`} label="Date start">
-          <Input
+          <DateField
             id={`${idPrefix}-start`}
-            type="date"
             value={value.dateStart}
-            onChange={(e) => set("dateStart", e.target.value)}
+            onChange={(v) => set("dateStart", v)}
             disabled={disabled}
           />
         </Field>
@@ -197,7 +195,7 @@ export function LoanTermsFields({
         </div>
         <div className="px-4 py-3">
           <dt className="text-xs text-muted-foreground">Estimated date end</dt>
-          <dd className="tabular mt-0.5 font-semibold text-foreground">{formatInputDate(end)}</dd>
+          <dd className="tabular mt-0.5 font-semibold text-foreground">{formatDate(end)}</dd>
         </div>
       </dl>
     </div>

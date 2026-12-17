@@ -17,6 +17,7 @@ import { AnnouncementDTO, useAdminAnnouncements } from "@/lib/hooks/useAdminAnno
 import { AnnouncementFormDialog } from "@/components/admin/AnnouncementFormDialog";
 import { DeleteAnnouncementDialog } from "@/components/admin/DeleteAnnouncementDialog";
 import { Pagination } from "@/components/ui/Pagination";
+import { formatDate } from "@/lib/utils/format";
 
 const REPEAT_LABELS: Record<number, string> = {
   0: "Once",
@@ -25,11 +26,6 @@ const REPEAT_LABELS: Record<number, string> = {
   3: "Monthly",
   4: "Yearly",
 };
-
-function formatDate(val: string | null | undefined) {
-  if (!val) return "—";
-  return new Date(val).toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" });
-}
 
 export function AnnouncementManagementTable() {
   const [page, setPage] = useState(1);
@@ -87,8 +83,8 @@ export function AnnouncementManagementTable() {
                       {a.an_type ?? "regular"}
                     </Badge>
                   </TableCell>
-                  <TableCell>{formatDate(a.an_startdate)}</TableCell>
-                  <TableCell>{formatDate(a.an_enddate)}</TableCell>
+                  <TableCell>{formatDate(a.an_startdate, "—")}</TableCell>
+                  <TableCell>{formatDate(a.an_enddate, "—")}</TableCell>
                   <TableCell>{REPEAT_LABELS[a.an_repeat ?? 0] ?? "Once"}</TableCell>
                   <TableCell>
                     <Badge variant={a.an_status === 1 ? "default" : "outline"}>

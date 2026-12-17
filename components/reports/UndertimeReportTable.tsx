@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { Download, Send } from "lucide-react";
 import { useToast } from "@/lib/hooks/use-toast";
+import { formatDate } from "@/lib/utils/format";
 
 function firstOfMonth(): string {
   const now = new Date();
@@ -123,11 +124,11 @@ export function UndertimeReportTable() {
                 <TableRow key={row.utm_id ?? `ut-${i}`}>
                   <TableCell>{row.utm_id}</TableCell>
                   <TableCell>{row.name}</TableCell>
-                  <TableCell>{row.utm_date}</TableCell>
+                  <TableCell>{formatDate(row.utm_date, "")}</TableCell>
                   <TableCell>{row.utm_from}</TableCell>
                   <TableCell>{row.utm_to}</TableCell>
                   <TableCell>{row.utm_reason}</TableCell>
-                  <TableCell>{row.utm_applieddate}</TableCell>
+                  <TableCell>{formatDate(row.utm_applieddate, "")}</TableCell>
                   <TableCell>{row.status}</TableCell>
                 </TableRow>
               ))}

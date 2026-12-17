@@ -30,6 +30,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDate } from "@/lib/utils/format";
 
 interface Props {
   schedules: SchedAdjustRequestDTO[];
@@ -37,13 +38,10 @@ interface Props {
   status: "pending" | "approved" | "rejected";
 }
 
-function fmtDate(value?: Date | string | null): string {
+function formatTime(value?: Date | string | null): string {
   if (!value) return "-";
-  try {
-    return format(new Date(value), "MMM dd, yyyy");
-  } catch {
-    return "-";
-  }
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "-" : format(d, "hh:mm aa");
 }
 
 export function ScheduleAdjustRequestTable({ schedules, isLoading, status }: Props) {
@@ -154,12 +152,12 @@ export function ScheduleAdjustRequestTable({ schedules, isLoading, status }: Pro
                   }
                 }}
               >
-                <TableCell>{fmtDate(sca.ScaSapplieddate)}</TableCell>
+                <TableCell>{formatDate(sca.ScaSapplieddate)}</TableCell>
                 {(status === "pending" || status === "rejected") && (
                   <TableCell>{getStatusBadge(sca.ScaSstatus, sca.ScaSapprovedby)}</TableCell>
                 )}
-                <TableCell>{fmtDate(sca.ScaSdatefrom)}</TableCell>
-                <TableCell>{fmtDate(sca.ScaSdateto)}</TableCell>
+                <TableCell>{formatDate(sca.ScaSdatefrom)}</TableCell>
+                <TableCell>{formatDate(sca.ScaSdateto)}</TableCell>
                 {status === "pending" && (
                   <>
                     <TableCell>
@@ -199,14 +197,14 @@ export function ScheduleAdjustRequestTable({ schedules, isLoading, status }: Pro
                 {status === "approved" && (
                   <>
                     <TableCell>{sca.ScaSapprovedby || "-"}</TableCell>
-                    <TableCell>{fmtDate(sca.ScaSapproveddate)}</TableCell>
+                    <TableCell>{formatDate(sca.ScaSapproveddate)}</TableCell>
                   </>
                 )}
                 {status === "rejected" && (
                   <>
                     <TableCell>{sca.FapReason || sca.ScaSreason || "-"}</TableCell>
                     <TableCell>{sca.ScaSapprovedby || "-"}</TableCell>
-                    <TableCell>{fmtDate(sca.ScaSapproveddate)}</TableCell>
+                    <TableCell>{formatDate(sca.ScaSapproveddate)}</TableCell>
                   </>
                 )}
               </TableRow>
@@ -245,8 +243,8 @@ export function ScheduleAdjustRequestTable({ schedules, isLoading, status }: Pro
           </DialogHeader>
           {detail && (
             <div className="space-y-2 text-sm">
-              <p><span className="font-semibold">Date From:</span> {fmtDate(detail.ScaSdatefrom)}</p>
-              <p><span className="font-semibold">Date To:</span> {fmtDate(detail.ScaSdateto)}</p>
+              <p><span className="font-semibold">Date From:</span> {formatDate(detail.ScaSdatefrom)}</p>
+              <p><span className="font-semibold">Date To:</span> {formatDate(detail.ScaSdateto)}</p>
               <p><span className="font-semibold">Reason:</span> {detail.ScaSreason || "-"}</p>
               {detail.SchedDetail && detail.SchedDetail.length > 0 && (
                 <div className="border rounded-md p-2">
@@ -265,11 +263,11 @@ export function ScheduleAdjustRequestTable({ schedules, isLoading, status }: Pro
                     <TableBody>
                       {detail.SchedDetail.map((d, i) => (
                         <TableRow key={i}>
-                          <TableCell>{fmtDate(d.ScaDdate)}</TableCell>
-                          <TableCell>{fmtDate(d.ScaDshiftstart)}</TableCell>
-                          <TableCell>{fmtDate(d.ScaDbreakstart)}</TableCell>
-                          <TableCell>{fmtDate(d.ScaDbreakend)}</TableCell>
-                          <TableCell>{fmtDate(d.ScaDshiftend)}</TableCell>
+                          <TableCell>{formatDate(d.ScaDdate)}</TableCell>
+                          <TableCell>{formatTime(d.ScaDshiftstart)}</TableCell>
+                          <TableCell>{formatTime(d.ScaDbreakstart)}</TableCell>
+                          <TableCell>{formatTime(d.ScaDbreakend)}</TableCell>
+                          <TableCell>{formatTime(d.ScaDshiftend)}</TableCell>
                           <TableCell>{d.ScaDShift != null ? String(d.ScaDShift) : "-"}</TableCell>
                           <TableCell>{d.ScaDrest === 1 ? "Yes" : "No"}</TableCell>
                         </TableRow>

@@ -71,14 +71,6 @@ export function formatMoney(n: number | null | undefined): string {
   });
 }
 
-/** YYYY-MM-DD to MM/DD/YYYY for display. */
-export function formatInputDate(value: string | null | undefined): string {
-  if (!value) return "-";
-  const [y, m, d] = value.slice(0, 10).split("-");
-  if (!y || !m || !d) return "-";
-  return `${m}/${d}/${y}`;
-}
-
 export const PAY_PER_MONTH_LABEL: Record<string, string> = {
   "1": "Once",
   "2": "Twice",

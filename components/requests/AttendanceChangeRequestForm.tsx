@@ -30,7 +30,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { format } from "date-fns";
 import { CalendarIcon, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/lib/hooks/use-toast";
@@ -46,6 +45,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { beforeAfter } from "@/lib/utils/requestLimit";
 import { formatTimeForInput } from "@/lib/utils/time";
+import { formatDate, formatMonthDay } from "@/lib/utils/format";
 
 const attendanceChangeSchema = z.object({
   CoaStype: z.string().min(1, "Type of change is required"),
@@ -464,7 +464,7 @@ export function AttendanceChangeRequestForm({
       ...new Set(
         coaDetails
           .filter((d) => d.CoaDdate)
-          .map((d) => format(new Date(d.CoaDdate as Date | string), "MMM d")),
+          .map((d) => formatMonthDay(d.CoaDdate)),
       ),
     ].join(", ");
     const entryWord = coaDetails.length === 1 ? "entry" : "entries";
@@ -631,12 +631,7 @@ export function AttendanceChangeRequestForm({
                             >
                               <CalendarIcon className="mr-2 h-4 w-4" />
                               {detail.CoaDdate ? (
-                                format(
-                                  detail.CoaDdate instanceof Date
-                                    ? detail.CoaDdate
-                                    : new Date(detail.CoaDdate),
-                                  "PPP",
-                                )
+                                formatDate(detail.CoaDdate)
                               ) : (
                                 <span>Pick a date</span>
                               )}
