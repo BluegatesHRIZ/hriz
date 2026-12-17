@@ -1,14 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
+import { recordDeviceScan } from "@/lib/services/attendance.service";
+import { parseScanTime } from "@/lib/utils/deviceScan";
+import { getAppWallClock } from "@/lib/utils/time";
 
 interface UFaceRecognition {
   deviceKey?: string;
   ip?: string;
   personId?: string;
-  time?: string;
-  date?: string;
+  time?: string | number;
+  date?: string | number;
   type?: string;
 }
+
+/** How far ahead a scanner's clock may run before its time is not trusted. */
+const CLOCK_DRIFT_MS = 5 * 60_000;
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,10 +30,7 @@ export async function POST(request: NextRequest) {
     const device = await prisma.terminal.findFirst({
       where: {
         ter_status: 1,
-        OR: [
-          { ter_ip: ip ?? "" },
-          { ter_biokey: deviceKey ?? "" },
-        ],
+        OR: [...(ip ? [{ ter_ip: ip }] : []), ...(deviceKey ? [{ ter_biokey: deviceKey }] : [])],
       },
     });
 
@@ -35,31 +38,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Device not registered" }, { status: 400 });
     }
 
-    const scanDate = date ? new Date(date) : new Date();
-    const dateStr = scanDate.toISOString().substring(0, 10).replace(/-/g, "");
-    const bioId = `${dateStr}${personId}`;
+    // A live scan has only just happened, so when the scanner's own time is missing,
+    // unreadable or in the future, the time it arrived is the right one.
+    const now = getAppWallClock();
+    const scanned = parseScanTime(date, time);
+    const at = scanned && scanned.getTime() <= now.getTime() + CLOCK_DRIFT_MS ? scanned : now;
 
-    // Deduplicate — skip if already exists for same date+person+time
-    const existing = await prisma.biologs.findFirst({
-      where: { bio_id: bioId },
+    const result = await recordDeviceScan({
+      empId: personId,
+      at,
+      ip: ip ?? null,
+      location: device.ter_loc,
     });
-    if (existing) {
+    if (result === "unknown-employee") {
+      return NextResponse.json({ message: "Unidentified person" }, { status: 400 });
+    }
+    if (result === "duplicate") {
       return NextResponse.json({ message: "Duplicate record" }, { status: 200 });
     }
-
-    await prisma.biologs.create({
-      data: {
-        bio_id: bioId,
-        bio_emp: personId,
-        bio_date: scanDate,
-        bio_type: "I",
-        bio_time: time ? new Date(`1970-01-01T${time}`) : new Date(),
-        bio_loc: device.ter_loc ?? null,
-        bio_ip: ip ?? null,
-        bio_local: device.ter_loc ?? "L1",
-      },
-    });
-
     return NextResponse.json({ message: "Recorded" }, { status: 201 });
   } catch (error) {
     console.error("UFace webhook error:", error);

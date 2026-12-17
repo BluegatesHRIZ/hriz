@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth/jwt-edge";
 import { prisma } from "@/lib/db/prisma";
+import { recordDeviceScan } from "@/lib/services/attendance.service";
+import { parseScanTime } from "@/lib/utils/deviceScan";
+import { getAppWallClock } from "@/lib/utils/time";
 
 interface UFaceRecord {
   personId?: string;
-  time?: string;
-  date?: string;
+  time?: string | number;
+  date?: string | number;
   type?: string;
 }
 
@@ -33,8 +36,11 @@ export async function POST(request: NextRequest) {
 
     const pass = device.ter_biopass ?? "";
     const ip = device.ter_ip ?? "";
-    const startTime = body.startTime ?? new Date(Date.now() - 86_400_000).toISOString().replace("T", " ").substring(0, 19);
-    const endTime = body.endTime ?? new Date().toISOString().replace("T", " ").substring(0, 19);
+    // The scanner filters by its own clock, which is Philippine time.
+    const now = getAppWallClock();
+    const stamp = (d: Date) => d.toISOString().replace("T", " ").substring(0, 19);
+    const startTime = body.startTime ?? stamp(new Date(now.getTime() - 86_400_000));
+    const endTime = body.endTime ?? stamp(now);
 
     const url = `http://${ip}:8090/newFindRecords?personId=-1&pass=${encodeURIComponent(pass)}&startTime=${encodeURIComponent(startTime)}&endTime=${encodeURIComponent(endTime)}&length=1000`;
 
@@ -48,32 +54,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Failed to reach device", detail: String(fetchErr) }, { status: 502 });
     }
 
+    // Oldest first: whether a scan is an in or an out depends on the ones before it.
+    const scans = records
+      .flatMap((r) => {
+        const at = parseScanTime(r.date, r.time);
+        if (!r.personId || r.personId === "STRANGERBABY" || !at || at > now) return [];
+        return [{ empId: r.personId, at }];
+      })
+      .sort((a, b) => a.at.getTime() - b.at.getTime());
+
     let inserted = 0;
-    for (const r of records) {
-      const personId = r.personId;
-      if (!personId || personId === "STRANGERBABY") continue;
-
-      const scanDate = r.date ? new Date(r.date) : new Date();
-      const dateStr = scanDate.toISOString().substring(0, 10).replace(/-/g, "");
-      const timeStr = r.time ?? "000000";
-      const bioId = `${dateStr}${personId}`;
-
-      const exists = await prisma.biologs.findUnique({ where: { bio_id: bioId } });
-      if (exists) continue;
-
-      await prisma.biologs.create({
-        data: {
-          bio_id: bioId,
-          bio_emp: personId,
-          bio_date: scanDate,
-          bio_type: r.type ?? "I",
-          bio_time: new Date(`1970-01-01T${timeStr.substring(0, 2)}:${timeStr.substring(2, 4)}:${timeStr.substring(4, 6)}`),
-          bio_loc: device.ter_loc ?? null,
-          bio_ip: ip,
-          bio_local: device.ter_loc ?? "L1",
-        },
-      });
-      inserted++;
+    for (const scan of scans) {
+      const result = await recordDeviceScan({ ...scan, ip, location: device.ter_loc });
+      if (result === "recorded") inserted++;
     }
 
     await prisma.terminal.update({

@@ -6,7 +6,7 @@ import { getCurrentTimeString } from "@/lib/utils/time";
 /**
  * POST /api/attendance/clock
  * Clock in/out or break in/out.
- * Calls insertUserAttendance which matches InsertUserAttendance stored procedure exactly.
+ * Calls insertUserAttendance which matches the InsertUserAttendance stored procedure, except that it saves the real clock-in time.
  * SP uses CURDATE()/CURTIME() (server); we pass server date/time so service matches SP.
  */
 export async function POST(request: NextRequest) {

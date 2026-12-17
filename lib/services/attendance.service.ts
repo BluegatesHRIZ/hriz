@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import { randomUUID } from "crypto";
+import { classifyScan } from "@/lib/utils/deviceScan";
 import { getAppWallClock } from "@/lib/utils/time";
 
 /** Output row for GET /api/biolog (get_attendance). */
@@ -99,17 +100,6 @@ function isAfterDay(a: Date, b: Date): boolean {
 /** Extract time part as a time-only Date (1970-01-01 HH:mm:ss). */
 function timeOnly(d: Date): Date {
   return new Date(Date.UTC(1970, 0, 1, d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()));
-}
-
-/** Seconds since midnight of the time part. */
-function timeSeconds(d: Date): number {
-  return d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds();
-}
-
-/** True if time t is >= start and <= end (time parts only). */
-function timeInRange(t: Date, start: Date, end: Date): boolean {
-  const tm = timeSeconds(t);
-  return tm >= timeSeconds(start) && tm <= timeSeconds(end);
 }
 
 /**
@@ -287,7 +277,8 @@ async function ensureAttendanceRowForPunch(biodate: Date, empId: string): Promis
 
 /**
  * Attendance/biolog service (Prisma-based).
- * Exact line-by-line conversion of InsertUserAttendance (sql/stored_proc.sql).
+ * Line-by-line conversion of InsertUserAttendance (sql/stored_proc.sql), except that a
+ * clock-in always saves the real time.
  * SP uses CURDATE()/CURTIME() (MySQL server time, i.e. Philippine time) - we read the
  * same wall clock with getAppWallClock() so the result does not depend on the Node server's timezone.
  * Bio_id uses UUID instead of counter-based ID from SP.
@@ -319,12 +310,11 @@ export async function insertUserAttendance(params: {
   // SP: SET _bioid = CONCAT(_bio_id, _counter);
   // We skip counter and use UUID above
 
-  // SP: SELECT set_graceperiod,set_minin INTO _gp,_minin FROM settings_tab;
+  // SP: SELECT set_minin INTO _minin FROM settings_tab;
   // SP has no WHERE clause - we use set_id='BGC' as fallback
   const settings = await prisma.settings_tab.findFirst({
-    select: { set_graceperiod: true, set_minin: true },
+    select: { set_minin: true },
   });
-  const _gp = settings?.set_graceperiod ?? null; // TIME
   const _minin = settings?.set_minin ?? null; // TIME
 
   // SP: SELECT subtime(concat(CURDATE(),' ',time(sch_in)),_minin),concat(CURDATE(),' ',CURTIME()) INTO _in,_now
@@ -351,14 +341,6 @@ export async function insertUserAttendance(params: {
     _in = new Date(Date.UTC(curdate.getUTCFullYear(), curdate.getUTCMonth(), curdate.getUTCDate(), schIn.getUTCHours(), schIn.getUTCMinutes(), schIn.getUTCSeconds()));
   }
 
-  // SP: SET _maxin = ADDTIME(time(_in),time(_gp));
-  let _maxin: Date | null = null;
-  if (_in && _gp) {
-    const inMin = timeSeconds(_in) / 60;
-    const gpMin = timeSeconds(_gp) / 60;
-    _maxin = new Date(Date.UTC(1970, 0, 1, 0, Math.round(inMin + gpMin), 0));
-  }
-
   // SP: IF _bio_type = "I" THEN ... ELSEIF "O" ... ELSEIF "BO" ... ELSEIF "BI" ...
   let finalDate: Date;
   let finalTime: Date;
@@ -371,12 +353,9 @@ export async function insertUserAttendance(params: {
     } else {
       finalDate = new Date(curdate);
     }
-    // SP: set _finaltime=IF(CURTIME()>=time(_in) AND CURTIME()<=time(_maxin),time(_in),CURTIME());
-    if (_in != null && _maxin != null && timeInRange(curtime, timeOnly(_in), _maxin)) {
-      finalTime = timeOnly(_in);
-    } else {
-      finalTime = curtime;
-    }
+    // Deliberately not the SP, which saved a punch inside the grace period as the scheduled
+    // time (8:10 became 8:00). The log keeps the real time; lateness applies the grace period.
+    finalTime = curtime;
   } else if (params.bioType === "O") {
     // SP: IF _in < _now THEN set _finaldate=CURDATE() - INTERVAL 1 DAY; ELSE set _finaldate=CURDATE(); END IF;
     // However, the SP logic compares schedule time with current time, which can be incorrect.
@@ -539,6 +518,84 @@ export async function insertUserAttendance(params: {
       data: { att_brkout: finalDateTime },
     });
   }
+}
+
+export interface DeviceScan {
+  empId: string;
+  /** Philippine wall clock in the UTC components. */
+  at: Date;
+  ip: string | null;
+  /** The scanner's location. */
+  location: string | null;
+}
+
+/**
+ * Save one face scanner punch: every scan is kept, filed under its workday as an
+ * in or an out (see classifyScan). The same scan sent twice, by the live feed and
+ * by a sync, has the same id and is saved once.
+ */
+export async function recordDeviceScan(
+  scan: DeviceScan,
+): Promise<"recorded" | "duplicate" | "unknown-employee"> {
+  const { empId, at } = scan;
+  const employee = await prisma.employee.findUnique({
+    where: { emp_id: empId },
+    select: { emp_id: true },
+  });
+  if (!employee) return "unknown-employee";
+
+  const stamp = at.toISOString().slice(0, 19).replace(/\D/g, "");
+  const bio_id = `UF${stamp}${empId}`;
+  if (await prisma.biologs.findUnique({ where: { bio_id }, select: { bio_id: true } })) {
+    return "duplicate";
+  }
+
+  const today = dateOnly(at);
+  const yesterday = new Date(today.getTime() - 86_400_000);
+  // biologs_AFTER_INSERT copies the punch into an attendance row that must already exist.
+  await makeDaily(today);
+  await ensureAttendanceRowForPunch(today, empId);
+
+  const days = { in: [yesterday, today] };
+  const [punches, shifts] = await Promise.all([
+    prisma.biologs.findMany({
+      where: { bio_emp: empId, bio_date: days, bio_type: { in: ["I", "O"] } },
+      select: { bio_date: true, bio_logdate: true, bio_type: true },
+    }),
+    prisma.attendance.findMany({
+      where: { att_emp: empId, att_date: days },
+      select: { att_date: true, att_schin: true, att_schout: true },
+    }),
+  ]);
+  const shiftOn = (day: Date) => {
+    const row = shifts.find((s) => s.att_date && isSameDay(s.att_date, day));
+    return row ? { schIn: row.att_schin, schOut: row.att_schout } : null;
+  };
+  const { workday, type } = classifyScan(
+    at,
+    punches.flatMap((p) =>
+      p.bio_date && p.bio_logdate && p.bio_type
+        ? [{ workday: dateOnly(p.bio_date), at: p.bio_logdate, type: p.bio_type }]
+        : [],
+    ),
+    shiftOn(yesterday),
+    shiftOn(today),
+  );
+
+  await prisma.biologs.create({
+    data: {
+      bio_id,
+      bio_emp: empId,
+      bio_date: workday,
+      bio_type: type,
+      bio_time: timeOnly(at),
+      bio_logdate: at,
+      bio_loc: scan.location,
+      bio_ip: scan.ip,
+      bio_local: scan.location ?? "L1",
+    },
+  });
+  return "recorded";
 }
 
 /**
@@ -1721,7 +1778,7 @@ function buildTeamRow(
     ? formatTimeAmPm(coa_out)
     : formatTimeAmPm(att.att_bioout);
   const mid = midTime(sch_in, sch_out);
-  const now = new Date();
+  const now = getAppWallClock(); // SP now(), compared against wall-clock schedule times
 
   // Mirror SP msg logic for team_get (today only)
   let msg: string = "";
