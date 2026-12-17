@@ -57,3 +57,55 @@ export interface AddApproverResponse {
 export interface RemoveApproverResponse {
   message: string;
 }
+
+/** GET /api/admin/approver-transfer: people with approvals to hand over. */
+export interface CurrentApprover {
+  ApproverId: string;
+  /** "Last, First", null when the employee no longer exists. */
+  ApproverName: string | null;
+  /** Employees they approve for, not counting themselves. */
+  Employees: number;
+  /** Requests waiting for their decision, not counting their own. */
+  Pending: number;
+}
+
+export interface TransferEmployee {
+  EmpId: string;
+  EmpName: string | null;
+  /** Levels the old approver holds for them, lowest first. */
+  Levels: number[];
+  /** True when the new approver already covers everything moving for them. */
+  AlreadyCovered: boolean;
+}
+
+export interface TransferRequest {
+  TaskId: string;
+  /** Request type, e.g. "Leave". */
+  Type: string;
+  EmpName: string | null;
+}
+
+/** GET /api/admin/approver-transfer?from=...&to=... */
+export interface ApproverTransferPreview {
+  Employees: TransferEmployee[];
+  Requests: TransferRequest[];
+  /**
+   * The old approver approves the new one. That part stays as it is, since
+   * moving it would have the new approver approve their own requests.
+   */
+  WouldSelfApprove: boolean;
+  /** The new approver's own requests that stay with the old approver. */
+  SelfRequests: number;
+}
+
+/** POST /api/admin/approver-transfer */
+export interface ApproverTransferRequest {
+  From: string;
+  To: string;
+}
+
+export interface ApproverTransferResponse {
+  message: string;
+  employees: number;
+  requests: number;
+}
