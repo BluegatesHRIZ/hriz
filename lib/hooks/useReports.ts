@@ -1,5 +1,6 @@
 "use client";
 
+import { endExpiredSession } from "@/lib/auth/session";
 import {
   useMutation,
   useQuery,
@@ -576,6 +577,7 @@ export function useDownloadReportXlsx() {
         body: JSON.stringify({ ...body, filename }),
       });
       if (!response.ok) {
+        if (response.status === 401) endExpiredSession(token);
         let message = response.statusText || "Export failed";
         try {
           const data = (await response.json()) as { message?: string };

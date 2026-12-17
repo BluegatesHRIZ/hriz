@@ -1,5 +1,6 @@
 "use client"
 
+import { endExpiredSession } from "@/lib/auth/session";
 import { useState, useEffect } from "react"
 import { useApproval } from "@/lib/hooks/useApproval"
 import { ChevronLeft, ChevronRight } from "lucide-react"
@@ -228,6 +229,7 @@ export function Approval() {
       })
 
       if (!response.ok) {
+        if (response.status === 401) endExpiredSession(token)
         throw new Error("Failed to fetch request details")
       }
 

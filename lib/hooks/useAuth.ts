@@ -11,6 +11,10 @@ import {
 } from "@/lib/types/auth";
 import { queryKeys } from "./queries";
 import { getDeviceProof } from "./useDevice";
+import { goToLogin } from "@/lib/auth/session";
+
+/** Signing out goes ahead after this long even if the server has not answered. */
+const LOGOUT_TIMEOUT_MS = 5_000;
 
 interface SessionResponse {
   valid: boolean;
@@ -101,8 +105,6 @@ export function useRefreshToken() {
  * Hook for user logout
  */
 export function useLogout() {
-  const queryClient = useQueryClient();
-
   return useMutation<void, ApiError>({
     mutationFn: async () => {
       // Call logout API to clear cookies
@@ -114,6 +116,7 @@ export function useLogout() {
             headers: {
               Authorization: `Bearer ${token}`,
             },
+            signal: AbortSignal.timeout(LOGOUT_TIMEOUT_MS),
           });
         } catch (error) {
           // Continue with logout even if API call fails
@@ -121,14 +124,8 @@ export function useLogout() {
         }
       }
 
-      // Clear token from localStorage
-      if (typeof window !== "undefined") {
-        localStorage.removeItem("auth_token");
-        // Dispatch event to notify auth context
-        window.dispatchEvent(new Event("auth-storage-change"));
-      }
-      // Clear all queries
-      queryClient.clear();
+      localStorage.removeItem("auth_token");
+      goToLogin();
     },
   });
 }

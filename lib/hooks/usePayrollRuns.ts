@@ -1,3 +1,4 @@
+import { endExpiredSession } from "@/lib/auth/session";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, ApiError } from "@/lib/api/client";
 import type { Paginated } from "@/lib/pagination";
@@ -485,8 +486,10 @@ export function usePayrollRunReview(code: string) {
 
 /** Files go through fetch directly: `apiFetch` only sends and reads JSON. */
 async function fetchFile(path: string, init?: RequestInit): Promise<Response> {
-  const response = await fetch(`/api${path}`, { ...init, headers: authHeaders() });
+  const headers = authHeaders();
+  const response = await fetch(`/api${path}`, { ...init, headers });
   if (response.ok) return response;
+  if (response.status === 401) endExpiredSession(headers.Authorization.slice("Bearer ".length));
   const body = (await response.json().catch(() => null)) as { message?: string } | null;
   throw new ApiError(body?.message ?? "Request failed", response.status);
 }
