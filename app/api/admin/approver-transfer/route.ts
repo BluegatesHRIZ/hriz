@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeApiRequest } from "@/lib/auth/authorization";
-import { ApprovalLevelError } from "@/lib/services/approvalLevels.service";
+import { readTaskIds, transferFailure } from "@/lib/api/approverTransfer";
 import {
   listCurrentApprovers,
   previewApproverTransfer,
@@ -13,18 +13,13 @@ import type {
   CurrentApprover,
 } from "@/lib/types";
 
-function failure(label: string, error: unknown) {
-  if (error instanceof ApprovalLevelError) {
-    return NextResponse.json({ message: error.message }, { status: error.status });
-  }
-  console.error(`Approver transfer ${label} error:`, error);
-  return NextResponse.json({ message: "Internal server error" }, { status: 500 });
-}
-
 /**
- * GET /api/admin/approver-transfer: everyone with approvals to hand over.
- * GET /api/admin/approver-transfer?from=...&to=...: what that transfer would change.
- * Requires EditEmployee.
+ * Admins handing one approver's waiting requests to another. Approval chains
+ * are not changed. Requires EditEmployee.
+ *
+ * GET                  everyone with requests waiting for them
+ * GET ?from=...&to=... what would move
+ * POST                 move the ticked requests
  */
 export async function GET(request: NextRequest) {
   const auth = await authorizeApiRequest(request, "apiApproverTransfer");
@@ -38,21 +33,21 @@ export async function GET(request: NextRequest) {
     }
     return NextResponse.json<ApproverTransferPreview>(await previewApproverTransfer(from, to));
   } catch (error) {
-    return failure("GET", error);
+    return transferFailure("GET", error);
   }
 }
 
-/** POST /api/admin/approver-transfer: make the transfer. Requires EditEmployee. */
 export async function POST(request: NextRequest) {
   const auth = await authorizeApiRequest(request, "apiApproverTransfer");
   if (!auth.ok) return auth.response;
   try {
-    const { From, To } = (await request.json()) as Partial<ApproverTransferRequest>;
-    if (typeof From !== "string" || typeof To !== "string" || !From || !To) {
-      return NextResponse.json({ message: "From and To are required" }, { status: 400 });
+    const { From, To, TaskIds } = (await request.json()) as Partial<ApproverTransferRequest>;
+    const taskIds = readTaskIds(TaskIds);
+    if (typeof From !== "string" || typeof To !== "string" || !From || !To || !taskIds) {
+      return NextResponse.json({ message: "From, To and TaskIds are required" }, { status: 400 });
     }
-    return NextResponse.json<ApproverTransferResponse>(await transferApprover(From, To));
+    return NextResponse.json<ApproverTransferResponse>(await transferApprover(From, To, taskIds));
   } catch (error) {
-    return failure("POST", error);
+    return transferFailure("POST", error);
   }
 }
