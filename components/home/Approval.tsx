@@ -29,6 +29,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { useConfirm } from "@/components/ui/confirm-dialog"
 import { formatDate } from "@/lib/utils/format"
+import { ArrowRightLeft } from "lucide-react"
+import { TransferApproverDialog } from "@/components/employee/TransferApproverDialog"
+import { useMyWaitingCount } from "@/lib/hooks/useApproverTransfer"
 
 const ITEMS_PER_PAGE = 5
 
@@ -51,6 +54,8 @@ export function Approval() {
   const [btnEnabled, setBtnEnabled] = useState(true)
   const [approvalPage, setApprovalPage] = useState(1)
   const [discrepancyPage, setDiscrepancyPage] = useState(1)
+  const [handOverOpen, setHandOverOpen] = useState(false)
+  const myWaiting = useMyWaitingCount()
 
   interface ApprovalDTO {
     Fa_Id?: number
@@ -512,6 +517,14 @@ export function Approval() {
         title="Resolution Center"
         icon={<FileCheck className="w-6 h-6" />}
         iconColor="hsl(var(--primary))"
+        headerActions={
+          (myWaiting.data?.Pending ?? 0) > 0 ? (
+            <Button variant="outline" size="sm" onClick={() => setHandOverOpen(true)}>
+              <ArrowRightLeft className="mr-2 h-4 w-4" />
+              Hand over
+            </Button>
+          ) : undefined
+        }
       >
         {isLoading ? (
           <div className="space-y-2">
@@ -699,6 +712,7 @@ export function Approval() {
           </div>
         )}
       </CardWithHeader>
+      <TransferApproverDialog mode="self" open={handOverOpen} onOpenChange={setHandOverOpen} />
 
       {/* Remark Dialog for Reject/Resend */}
       <Dialog

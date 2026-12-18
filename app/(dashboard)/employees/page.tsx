@@ -382,7 +382,7 @@ function EmployeesPageContent() {
         </div>
       </CardWithHeader>
 
-      <TransferApproverDialog open={transferOpen} onOpenChange={setTransferOpen} />
+      <TransferApproverDialog mode="admin" open={transferOpen} onOpenChange={setTransferOpen} />
 
       {/* QR Code Dialog */}
       <Dialog open={qrDialogOpen} onOpenChange={setQrDialogOpen}>
